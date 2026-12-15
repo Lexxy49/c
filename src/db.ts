@@ -818,7 +818,7 @@ export async function initDatabase(): Promise<void> {
   activeDriver = 'MySQL';
   readLocalJsonDb();
   isDbInitialized = true;
-  console.log(`[Database] MySQL configuration active (cofai_db)`);
+  console.log('[Database] Using persistent local JSON storage; MySQL is not connected.');
 }
 
 async function initMysqlTables(pool: mysql.Pool): Promise<void> {
