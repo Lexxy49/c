@@ -1550,6 +1550,11 @@ export async function getAlerts(targetFarmerId?: string, landId?: string, status
   return results;
 }
 
+export async function getAlertById(alertId: string): Promise<AlertRecord | null> {
+  const alerts = await getAlerts();
+  return alerts.find(alert => alert.id === alertId || alert.alert_id === alertId) || null;
+}
+
 export async function saveAlert(alert: AlertRecord): Promise<void> {
   await initDatabase();
   if (activeDriver === 'MySQL' && mysqlPool) {
