@@ -11,6 +11,7 @@ import {
   getUserById, 
   saveUser, 
   getAllUsers,
+  deleteUser,
   getPredictions, 
   savePrediction, 
   getDatasetItems as getDbDatasetItems, 
@@ -19,6 +20,7 @@ import {
   getAdvisories,
   saveAdvisory, 
   getDbStatus,
+  seedPostgresTablesFromStore,
   getLands,
   getLandById,
   saveLand,
@@ -49,11 +51,13 @@ import {
   normalizeAppRole,
   signInWithSupabaseAuth,
   registerFarmerInSupabaseAuth,
+  createUserInSupabaseAuth,
+  findSupabaseAuthUserByEmail,
+  updateSupabaseAuthUser,
+  deleteSupabaseAuthUser,
   updateSupabaseAuthProfile,
-  sendSupabasePasswordReset,
-  getSupabaseConfig
+  sendSupabasePasswordReset
 } from './src/supabase.js';
-import { getSupabaseConnectionStatus } from './src/supabase.js';
 import { runPythonBridge } from './src/pythonRunner.js';
 
 dotenv.config();
@@ -663,8 +667,17 @@ app.get('/api/health', (req: Request, res: Response) => {
 app.get('/api/db/status', requireApiAuth(['Administrator']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const status = await getDbStatus();
-    const supabase = await getSupabaseConnectionStatus();
-    res.json({ success: true, db: status, supabase });
+    res.json({ success: true, db: status });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/db/seed-supabase', requireApiAuth(['Administrator']), async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const result = await seedPostgresTablesFromStore();
+    const status = await getDbStatus();
+    res.json({ success: result.seeded, result, db: status });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -1397,11 +1410,182 @@ app.post('/api/auth/forgot-password', async (req: Request, res: Response) => {
   }
 });
 
-// User list is Administrator-only
+// User management CRUD is Administrator-only
+const VALID_APP_ROLES = new Set<AppRole>(['Farmer', 'Agricultural Officer', 'Administrator']);
+
 app.get('/api/users', requireApiAuth(['Administrator']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const users = await getAllUsers();
     res.json({ success: true, users });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/users', requireApiAuth(['Administrator']), async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const name = String(req.body?.name || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+    const roleRaw = String(req.body?.role || 'Farmer').trim();
+    const phone = String(req.body?.phone || '').trim();
+    const county = String(req.body?.county || 'Kiambu County').trim() || 'Kiambu County';
+    const farmName = String(req.body?.farmName || req.body?.farm_name || '').trim();
+
+    if (!name || name.length < 2) {
+      return res.status(400).json({ success: false, error: 'Full name must be at least 2 characters.' });
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ success: false, error: 'Password must be at least 8 characters.' });
+    }
+    if (!VALID_APP_ROLES.has(roleRaw as AppRole)) {
+      return res.status(400).json({ success: false, error: 'Role must be Farmer, Agricultural Officer, or Administrator.' });
+    }
+    const role = roleRaw as AppRole;
+
+    const existing = await getUserByEmail(email);
+    if (existing) {
+      return res.status(409).json({ success: false, error: 'A user with that email already exists.' });
+    }
+
+    const prefix = role === 'Administrator' ? 'USR-0' : (role === 'Agricultural Officer' ? 'USR-9' : 'USR-');
+    const userId = `${prefix}${Math.floor(100 + Math.random() * 899)}`.slice(0, 12);
+
+    const authUser = await createUserInSupabaseAuth({
+      id: userId,
+      name,
+      email,
+      password,
+      role,
+      phone,
+      county,
+      farmName
+    });
+
+    const created = await saveUser({
+      id: userId,
+      authUid: authUser.id,
+      name,
+      email,
+      phone,
+      role,
+      county,
+      farmName,
+      avatar: '',
+      createdDate: new Date().toISOString().slice(0, 10)
+    });
+
+    res.status(201).json({ success: true, user: created });
+  } catch (err: any) {
+    const msg = String(err?.message || 'Unable to create user');
+    const status = msg.toLowerCase().includes('already') ? 409 : 400;
+    res.status(status).json({ success: false, error: msg });
+  }
+});
+
+async function handleAdminUpdateUser(req: AuthenticatedRequest, res: Response) {
+  try {
+    const targetId = String(req.params.id || '').trim();
+    const existing = await getUserById(targetId);
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'User account not found.' });
+    }
+
+    const nextName = req.body?.name !== undefined ? String(req.body.name).trim() : existing.name;
+    const nextCounty = req.body?.county !== undefined ? String(req.body.county).trim() : existing.county;
+    const nextPhone = req.body?.phone !== undefined ? String(req.body.phone).trim() : (existing.phone || '');
+    const nextFarmName = (req.body?.farmName !== undefined || req.body?.farm_name !== undefined)
+      ? String(req.body.farmName ?? req.body.farm_name ?? '').trim()
+      : (existing.farmName || '');
+    const nextPassword = req.body?.password ? String(req.body.password) : '';
+
+    let nextRole = existing.role as AppRole;
+    if (req.body?.role !== undefined) {
+      const requestedRole = String(req.body.role).trim();
+      if (!VALID_APP_ROLES.has(requestedRole as AppRole)) {
+        return res.status(400).json({ success: false, error: 'Role must be Farmer, Agricultural Officer, or Administrator.' });
+      }
+      nextRole = requestedRole as AppRole;
+    }
+
+    if (req.user?.id === existing.id && nextRole !== 'Administrator') {
+      return res.status(400).json({ success: false, error: 'You cannot demote your own currently signed-in Administrator account.' });
+    }
+    if (!nextName || nextName.length < 2) {
+      return res.status(400).json({ success: false, error: 'Full name must be at least 2 characters.' });
+    }
+    if (nextPassword && nextPassword.length < 8) {
+      return res.status(400).json({ success: false, error: 'New password must be at least 8 characters.' });
+    }
+
+    let authUid = existing.authUid;
+    if (!authUid) {
+      const matched = await findSupabaseAuthUserByEmail(existing.email);
+      authUid = matched?.id;
+    }
+
+    if (authUid) {
+      await updateSupabaseAuthUser(authUid, {
+        appUserId: existing.id,
+        name: nextName,
+        role: nextRole,
+        county: nextCounty || existing.county,
+        phone: nextPhone,
+        farmName: nextFarmName,
+        password: nextPassword || undefined
+      });
+    }
+
+    const updated = await saveUser({
+      ...existing,
+      authUid,
+      name: nextName,
+      role: nextRole,
+      county: nextCounty || existing.county,
+      phone: nextPhone,
+      farmName: nextFarmName
+    });
+
+    res.json({ success: true, user: updated });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+}
+
+app.patch('/api/users/:id', requireApiAuth(['Administrator']), handleAdminUpdateUser);
+app.put('/api/users/:id', requireApiAuth(['Administrator']), handleAdminUpdateUser);
+
+app.delete('/api/users/:id', requireApiAuth(['Administrator']), async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const targetId = String(req.params.id || '').trim();
+    const existing = await getUserById(targetId);
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'User account not found.' });
+    }
+
+    if (req.user?.id === existing.id) {
+      return res.status(400).json({ success: false, error: 'You cannot delete your own currently signed-in Administrator account.' });
+    }
+
+    let authUid = existing.authUid;
+    if (!authUid) {
+      const matched = await findSupabaseAuthUserByEmail(existing.email);
+      authUid = matched?.id;
+    }
+
+    await deleteUser(existing.id);
+    if (authUid) {
+      try {
+        await deleteSupabaseAuthUser(authUid);
+      } catch (authErr: any) {
+        console.warn('[Admin Delete User] Auth cleanup warning:', authErr?.message || authErr);
+      }
+    }
+
+    res.json({ success: true, deletedId: existing.id });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -3067,9 +3251,6 @@ app.post('/api/early-warning/simulate', requireApiAuth(['Agricultural Officer'])
 
 // Mount Vite middleware or Static files
 async function startServer() {
-  const supabaseConfig = getSupabaseConfig();
-  console.log(`[Supabase] ${supabaseConfig.configured ? 'Credentials configured' : 'Not configured; set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, and SUPABASE_SECRET_KEY in the hosting environment.'}`);
-
   try {
     await initDatabase();
   } catch (e: any) {
