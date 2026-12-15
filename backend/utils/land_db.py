@@ -1,57 +1,176 @@
 """
-Database & Persistence Helper for Lands, Scans, and Proximity Alerts
-Synchronizes with cofai_db.json and MySQL if available.
+Database & Persistence Helper for Lands, Scans, and Proximity Alerts.
+Persists exclusively to Supabase (PostgreSQL PostgREST tables with Cloud Storage fallback).
 """
 
-import json
-import os
 import math
 import time
-from config import BASE_DIR, DB_CONFIG, get_db_connection
+from config import (
+    supabase_is_configured,
+    supabase_pg_ready,
+    supabase_pg_get,
+    supabase_pg_upsert,
+    supabase_pg_patch,
+    supabase_pg_delete,
+    supabase_storage_read_store,
+    supabase_storage_write_store,
+)
 
-DB_JSON_PATH = os.path.join(BASE_DIR, "cofai_db.json")
+
+def _empty_store():
+    return {
+        "users": [],
+        "lands": [],
+        "predictions": [],
+        "scan_reviews": [],
+        "alerts": [],
+        "dataset_items": [],
+        "advisories": [],
+        "alert_settings": dict(DEFAULT_ALERT_SETTINGS),
+    }
+
+
+def _normalize_prediction_row(r):
+    if not isinstance(r, dict):
+        return r
+    out = dict(r)
+    out.setdefault("diseaseClass", r.get("disease_class") or r.get("disease_detected") or "Healthy")
+    out.setdefault("disease_detected", out["diseaseClass"])
+    out.setdefault("confidenceScore", r.get("confidence_score") or 0)
+    out.setdefault("confidence_score", out["confidenceScore"])
+    out.setdefault("imageUrl", r.get("image_url") or r.get("image_path") or "")
+    out.setdefault("image_path", out["imageUrl"])
+    out.setdefault("timestamp", r.get("scan_date") or "")
+    out.setdefault("scan_date", out["timestamp"])
+    return out
 
 
 def load_db():
-    """Loads cofai_db.json safely."""
-    if not os.path.exists(DB_JSON_PATH):
+    """Loads operational collections exclusively from Supabase (Postgres or Cloud Storage)."""
+    empty = _empty_store()
+    if not supabase_is_configured():
+        return empty
+
+    if supabase_pg_ready():
+        users, _ = supabase_pg_get("users", "select=*")
+        lands, _ = supabase_pg_get("lands", "select=*&order=created_at.desc")
+        predictions, _ = supabase_pg_get("predictions", "select=*&order=timestamp.desc")
+        scan_reviews, _ = supabase_pg_get("scan_reviews", "select=*")
+        alerts, _ = supabase_pg_get("alerts", "select=*&order=created_at.desc")
+        dataset_items, _ = supabase_pg_get("dataset_items", "select=*")
+        advisories, _ = supabase_pg_get("advisories", "select=*")
+        settings_rows, _ = supabase_pg_get("alert_settings", "select=*&limit=1")
+        alert_settings = (
+            normalize_alert_settings(settings_rows[0])
+            if isinstance(settings_rows, list) and settings_rows
+            else dict(DEFAULT_ALERT_SETTINGS)
+        )
         return {
-            "users": [],
-            "lands": [],
-            "predictions": [],
-            "alerts": [],
-            "datasetItems": [],
-            "feedback": []
+            "users": users or [],
+            "lands": lands or [],
+            "predictions": [_normalize_prediction_row(p) for p in (predictions or [])],
+            "scan_reviews": scan_reviews or [],
+            "alerts": alerts or [],
+            "dataset_items": dataset_items or [],
+            "advisories": advisories or [],
+            "alert_settings": alert_settings,
         }
-    try:
-        with open(DB_JSON_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception as e:
-        print(f"[!] Error reading {DB_JSON_PATH}: {e}")
+
+    store = supabase_storage_read_store()
+    if isinstance(store, dict):
         return {
-            "users": [],
-            "lands": [],
-            "predictions": [],
-            "alerts": [],
-            "datasetItems": [],
-            "feedback": []
+            "users": store.get("users") or [],
+            "lands": store.get("lands") or [],
+            "predictions": [_normalize_prediction_row(p) for p in (store.get("predictions") or [])],
+            "scan_reviews": store.get("scan_reviews") or [],
+            "alerts": store.get("alerts") or [],
+            "dataset_items": store.get("dataset_items") or store.get("datasetItems") or [],
+            "advisories": store.get("advisories") or [],
+            "alert_settings": normalize_alert_settings(store.get("alert_settings") or store.get("alertSettings")),
         }
+
+    return empty
 
 
 def save_db(data):
-    """Saves memory object to cofai_db.json safely."""
-    try:
-        with open(DB_JSON_PATH, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2)
-        return True
-    except Exception as e:
-        print(f"[!] Error writing {DB_JSON_PATH}: {e}")
+    """Persists operational store updates to Supabase Cloud Storage or PostgreSQL tables."""
+    if not supabase_is_configured() or not isinstance(data, dict):
         return False
+
+    if supabase_pg_ready():
+        ok_all = True
+        if data.get("lands"):
+            ok, _, _ = supabase_pg_upsert("lands", data["lands"])
+            ok_all = ok_all and ok
+        if data.get("alerts"):
+            ok, _, _ = supabase_pg_upsert("alerts", data["alerts"])
+            ok_all = ok_all and ok
+        if data.get("alert_settings"):
+            settings = normalize_alert_settings(data["alert_settings"])
+            row = {
+                "id": 1,
+                "min_infected_leaves": settings["minInfectedLeaves"],
+                "min_scan_area_ha": settings["minScanAreaHa"],
+                "alert_radius_km": settings["alertRadiusKm"],
+                "max_alerts_per_trigger": settings["maxAlertsPerTrigger"],
+                "rolling_window_days": settings["rollingWindowDays"],
+                "updated_by": settings["updatedBy"],
+                "updated_at": settings["updatedAt"],
+            }
+            ok, _, _ = supabase_pg_upsert("alert_settings", [row])
+            ok_all = ok_all and ok
+        return ok_all
+
+    return supabase_storage_write_store(data)
+
+
+def save_prediction_record(record):
+    """Saves a prediction record directly to Supabase (Postgres predictions table or Cloud Storage)."""
+    if not supabase_is_configured():
+        return False
+
+    if supabase_pg_ready():
+        row = {
+            "id": record.get("id"),
+            "scan_id": record.get("scan_id") or record.get("id"),
+            "land_id": record.get("land_id"),
+            "land_name": record.get("land_name"),
+            "farmer_id": record.get("farmer_id"),
+            "farmer_name": record.get("farmer_name"),
+            "user_id": record.get("userId") or record.get("farmer_id"),
+            "user_name": record.get("userName") or record.get("farmer_name"),
+            "user_role": record.get("userRole") or "Farmer",
+            "image_id": record.get("imageId"),
+            "image_url": record.get("imageUrl"),
+            "image_path": record.get("image_path") or record.get("imageUrl"),
+            "disease_class": record.get("diseaseClass"),
+            "disease_detected": record.get("disease_detected") or record.get("diseaseClass"),
+            "confidence_score": record.get("confidenceScore"),
+            "probabilities": record.get("probabilities") or {},
+            "prediction_time_ms": record.get("predictionTimeMs") or 120,
+            "engine": record.get("engine") or "Python Flask Inference",
+            "treatment": record.get("treatment") or {},
+            "timestamp": record.get("timestamp"),
+            "scan_date": record.get("scan_date") or record.get("timestamp"),
+            "location": record.get("location"),
+            "latitude": record.get("latitude"),
+            "longitude": record.get("longitude"),
+            "image_quality": record.get("imageQuality"),
+            "resolution": record.get("resolution"),
+        }
+        ok, _, _ = supabase_pg_upsert("predictions", [row])
+        return ok
+
+    db = load_db()
+    preds = db.get("predictions", [])
+    preds.insert(0, record)
+    db["predictions"] = preds
+    return supabase_storage_write_store(db)
 
 
 def haversine_distance(lat1, lon1, lat2, lon2):
     """Calculates the great-circle distance between two points in km."""
-    R = 6371.0  # Earth radius in kilometers
+    R = 6371.0
     dLat = math.radians(lat2 - lat1)
     dLon = math.radians(lon2 - lon1)
     a = (
@@ -87,7 +206,6 @@ def create_land(land_data):
     lands = db.get("lands", [])
     users = {u.get("id"): u.get("name") for u in db.get("users", [])}
 
-    # Generate unique ID
     existing_nums = []
     for l in lands:
         lid = l.get("id", "")
@@ -116,16 +234,25 @@ def create_land(land_data):
         "status": "Healthy",
         "total_scans": 0,
         "last_scan_date": None,
-        "created_at": time.strftime("%Y-%m-%d %H:%M:%S")
+        "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
+
+    if supabase_pg_ready():
+        supabase_pg_upsert("lands", [new_land])
+        return new_land
 
     lands.insert(0, new_land)
     db["lands"] = lands
-    save_db(db)
+    supabase_storage_write_store(db)
     return new_land
 
 
 def update_land(land_id, updates):
+    if supabase_pg_ready():
+        ok, rows, _ = supabase_pg_patch("lands", f"id=eq.{land_id}", updates)
+        if ok and isinstance(rows, list) and rows:
+            return rows[0]
+
     db = load_db()
     lands = db.get("lands", [])
     for l in lands:
@@ -139,13 +266,17 @@ def update_land(land_id, updates):
 
 
 def delete_land(land_id):
+    if supabase_pg_ready():
+        ok, _ = supabase_pg_delete("lands", f"id=eq.{land_id}")
+        return ok
+
     db = load_db()
     lands = db.get("lands", [])
     initial_len = len(lands)
     lands = [l for l in lands if l.get("id") != land_id]
     if len(lands) < initial_len:
         db["lands"] = lands
-        save_db(db)
+        supabase_storage_write_store(db)
         return True
     return False
 
@@ -156,6 +287,10 @@ def get_all_alerts():
 
 
 def mark_alert_read(alert_id):
+    if supabase_pg_ready():
+        ok, _, _ = supabase_pg_patch("alerts", f"id=eq.{alert_id}", {"status": "read"})
+        return ok
+
     db = load_db()
     alerts = db.get("alerts", [])
     for a in alerts:
@@ -168,6 +303,11 @@ def mark_alert_read(alert_id):
 
 
 def mark_all_alerts_read_for_farmer(farmer_id):
+    if supabase_pg_ready():
+        flt = f"target_farmer_id=eq.{farmer_id}" if farmer_id else "status=eq.unread"
+        ok, _, _ = supabase_pg_patch("alerts", flt, {"status": "read"})
+        return ok
+
     db = load_db()
     alerts = db.get("alerts", [])
     for a in alerts:
@@ -208,8 +348,8 @@ def normalize_alert_settings(raw=None):
         "alertRadiusKm": round(_clamp(src.get("alertRadiusKm", src.get("alert_radius_km")), DEFAULT_ALERT_SETTINGS["alertRadiusKm"], 1.0, 50.0), 1),
         "maxAlertsPerTrigger": _clamp(src.get("maxAlertsPerTrigger", src.get("max_alerts_per_trigger")), DEFAULT_ALERT_SETTINGS["maxAlertsPerTrigger"], 1, 200, as_int=True),
         "rollingWindowDays": _clamp(src.get("rollingWindowDays", src.get("rolling_window_days")), DEFAULT_ALERT_SETTINGS["rollingWindowDays"], 1, 30, as_int=True),
-        "updatedBy": str(src.get("updatedBy") or DEFAULT_ALERT_SETTINGS["updatedBy"]),
-        "updatedAt": str(src.get("updatedAt") or DEFAULT_ALERT_SETTINGS["updatedAt"]),
+        "updatedBy": str(src.get("updatedBy") or src.get("updated_by") or DEFAULT_ALERT_SETTINGS["updatedBy"]),
+        "updatedAt": str(src.get("updatedAt") or src.get("updated_at") or DEFAULT_ALERT_SETTINGS["updatedAt"]),
     }
 
 
@@ -377,14 +517,17 @@ def generate_regional_disease_alerts(origin_scan_id, origin_land_id, disease, ra
             "alert_type": "disease_outbreak",
             "message": f"OUTBREAK ALERT: {disease} threshold reached ({gate['parcelInfectedCount']} infected leaves at {origin_name}, {dist} km from your parcel {target_land_name}). Recommended to inspect lower canopy and apply preventive treatments.",
             "status": "unread",
-            "created_at": time.strftime("%Y-%m-%d %H:%M:%S")
+            "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         }
 
         alerts.insert(0, alert_record)
         generated.append(alert_record)
 
     if generated:
-        db["alerts"] = alerts
-        save_db(db)
+        if supabase_pg_ready():
+            supabase_pg_upsert("alerts", generated)
+        else:
+            db["alerts"] = alerts
+            save_db(db)
 
     return generated
