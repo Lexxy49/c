@@ -8,7 +8,7 @@ import time
 import numpy as np
 from config import MODEL_PATH, CLASSES, DISEASE_DETAILS, HISTORY_RECORDS, load_coffee_model
 from utils.vision import analyze_image_pixels
-from utils.land_db import get_land_by_id, update_land, generate_regional_disease_alerts, get_alert_gate_status, load_db, save_db
+from utils.land_db import get_land_by_id, update_land, generate_regional_disease_alerts, get_alert_gate_status, save_prediction_record
 
 predict_bp = Blueprint("predict_routes", __name__)
 
@@ -181,7 +181,7 @@ def api_predict():
     # Update in-memory history
     HISTORY_RECORDS.insert(0, record)
 
-    # Update Land statistics & status in cofai_db.json
+    # Update Land statistics & status in Supabase
     if land_id and disease_class not in ["Unknown/Invalid", "Invalid"]:
         update_land(land_id, {
             "status": disease_class,
@@ -189,12 +189,8 @@ def api_predict():
             "last_scan_date": now_str
         })
 
-    # Save scan to persistent cofai_db.json predictions array
-    db = load_db()
-    preds = db.get("predictions", [])
-    preds.insert(0, record)
-    db["predictions"] = preds
-    save_db(db)
+    # Save scan to Supabase predictions store
+    save_prediction_record(record)
 
     # 5. Trigger Regional Disease Proximity Alerts if Officer threshold met
     alerts = []
