@@ -4,21 +4,6 @@ Backend Configuration & Shared State for CofAI Agri-Defense
 
 import os
 import sys
-from pathlib import Path
-
-# Flask does not load .env automatically. Read the project file when present,
-# while preserving environment variables injected by the shell or IDE.
-env_file = Path(__file__).resolve().parent.parent / ".env"
-if env_file.is_file():
-    for raw_line in env_file.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        key, value = key.strip(), value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
-            value = value[1:-1]
-        os.environ.setdefault(key, value)
 
 backend_dir = os.path.dirname(os.path.abspath(__file__))
 if backend_dir not in sys.path:
@@ -26,79 +11,258 @@ if backend_dir not in sys.path:
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Database Configuration & Connection Pool Management
-DB_CONFIG = {
-    "host": os.getenv("MYSQL_HOST") or os.getenv("DB_HOST") or "localhost",
-    "port": int(os.getenv("MYSQL_PORT") or os.getenv("DB_PORT") or 3306),
-    "user": os.getenv("MYSQL_USER") or os.getenv("DB_USER") or "root",
-    "password": os.getenv("MYSQL_PASSWORD") or os.getenv("DB_PASSWORD") or "",
-    "database": os.getenv("MYSQL_DATABASE") or os.getenv("DB_NAME") or "cofai_db",
-    "charset": "utf8mb4"
+def _load_dotenv_file():
+    """Loads environment variables from project root .env without overriding existing process env."""
+    env_path = os.path.join(BASE_DIR, ".env")
+    if not os.path.exists(env_path):
+        return
+    try:
+        with open(env_path, "r", encoding="utf-8") as f:
+            for raw_line in f:
+                line = raw_line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, val = line.split("=", 1)
+                key = key.strip()
+                val = val.strip().strip('"').strip("'")
+                if key and key not in os.environ:
+                    os.environ[key] = val
+    except Exception:
+        pass
+
+
+_load_dotenv_file()
+
+import json
+import urllib.request
+import urllib.error
+from urllib.parse import urlparse
+
+SUPABASE_URL = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY") or ""
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY") or ""
+SUPABASE_JWKS_URL = os.getenv("SUPABASE_JWKS_URL") or (
+    f"{SUPABASE_URL}/auth/v1/.well-known/jwks.json" if SUPABASE_URL else ""
+)
+SUPABASE_STORAGE_BUCKET = "cofai-data"
+SUPABASE_STORAGE_STATE_FILE = "db_state.json"
+
+SUPABASE_CONFIG = {
+    "driver": "Supabase",
+    "url": SUPABASE_URL,
+    "host": urlparse(SUPABASE_URL).hostname or "unconfigured",
+    "database": "public (Supabase)",
+    "jwksUrl": SUPABASE_JWKS_URL,
+    "storageBucket": SUPABASE_STORAGE_BUCKET,
+    "configured": bool(SUPABASE_URL and SUPABASE_SECRET_KEY),
 }
 
-def get_db_connection():
-    """
-    Establishes and returns a database connection using MySQL connector if available.
-    Fallback safely if mysql.connector is not installed or MySQL server is unreachable.
-    """
+
+def supabase_is_configured():
+    return bool(SUPABASE_URL and SUPABASE_SECRET_KEY)
+
+
+def supabase_request(method, path, payload=None, extra_headers=None, timeout=6):
+    """Performs an authenticated HTTPS request to Supabase PostgREST, Auth, or Storage APIs."""
+    if not supabase_is_configured():
+        return 0, None, "Supabase credentials missing in .env"
+
+    url = f"{SUPABASE_URL}{path}"
+    headers = {
+        "apikey": SUPABASE_SECRET_KEY,
+        "Authorization": f"Bearer {SUPABASE_SECRET_KEY}",
+    }
+    if extra_headers:
+        headers.update(extra_headers)
+
+    data_bytes = None
+    if payload is not None:
+        if isinstance(payload, (bytes, bytearray)):
+            data_bytes = bytes(payload)
+        elif isinstance(payload, str):
+            data_bytes = payload.encode("utf-8")
+        else:
+            data_bytes = json.dumps(payload).encode("utf-8")
+            headers.setdefault("Content-Type", "application/json")
+
+    req = urllib.request.Request(url, data=data_bytes, headers=headers, method=method.upper())
     try:
-        import mysql.connector
-        conn = mysql.connector.connect(
-            host=DB_CONFIG["host"],
-            port=DB_CONFIG["port"],
-            user=DB_CONFIG["user"],
-            password=DB_CONFIG["password"],
-            database=DB_CONFIG["database"],
-            charset=DB_CONFIG["charset"],
-            connect_timeout=3
-        )
-        return conn
-    except Exception:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+            if not raw.strip():
+                return resp.status, None, None
+            try:
+                return resp.status, json.loads(raw), None
+            except Exception:
+                return resp.status, raw, None
+    except urllib.error.HTTPError as err:
+        raw_err = err.read().decode("utf-8", errors="replace") if err.fp else str(err)
+        return err.code, None, raw_err
+    except Exception as err:
+        return 0, None, str(err)
+
+
+def supabase_pg_ready():
+    """Returns True if Supabase public.users table exists and is reachable via PostgREST."""
+    if not supabase_is_configured():
+        return False
+    status, _, _ = supabase_request("GET", "/rest/v1/users?select=id&limit=1")
+    return 200 <= status < 300
+
+
+def supabase_pg_get(table, query=""):
+    suffix = f"?{query}" if query else ""
+    status, data, err = supabase_request("GET", f"/rest/v1/{table}{suffix}")
+    if 200 <= status < 300 and isinstance(data, list):
+        return data, None
+    return None, err or f"HTTP {status}"
+
+
+def supabase_pg_upsert(table, rows):
+    status, data, err = supabase_request(
+        "POST",
+        f"/rest/v1/{table}",
+        payload=rows,
+        extra_headers={
+            "Prefer": "resolution=merge-duplicates,return=representation",
+            "Content-Type": "application/json",
+        },
+    )
+    return 200 <= status < 300, data, err
+
+
+def supabase_pg_patch(table, filters_query, payload):
+    status, data, err = supabase_request(
+        "PATCH",
+        f"/rest/v1/{table}?{filters_query}",
+        payload=payload,
+        extra_headers={
+            "Prefer": "return=representation",
+            "Content-Type": "application/json",
+        },
+    )
+    return 200 <= status < 300, data, err
+
+
+def supabase_pg_delete(table, filters_query):
+    status, _, err = supabase_request("DELETE", f"/rest/v1/{table}?{filters_query}")
+    return 200 <= status < 300, err
+
+
+def supabase_ensure_bucket():
+    status, buckets, _ = supabase_request("GET", "/storage/v1/bucket")
+    if 200 <= status < 300 and isinstance(buckets, list):
+        if any(b.get("name") == SUPABASE_STORAGE_BUCKET for b in buckets):
+            return True
+    create_status, _, _ = supabase_request(
+        "POST",
+        "/storage/v1/bucket",
+        payload={"id": SUPABASE_STORAGE_BUCKET, "name": SUPABASE_STORAGE_BUCKET, "public": False},
+    )
+    return 200 <= create_status < 300 or create_status == 409
+
+
+def supabase_storage_read_store():
+    """Reads db_state.json from Supabase Cloud Storage bucket cofai-data."""
+    if not supabase_is_configured():
         return None
+    status, data, _ = supabase_request(
+        "GET",
+        f"/storage/v1/object/{SUPABASE_STORAGE_BUCKET}/{SUPABASE_STORAGE_STATE_FILE}",
+    )
+    if 200 <= status < 300 and isinstance(data, dict):
+        return data
+    return None
+
+
+def supabase_storage_write_store(store):
+    """Writes db_state.json to Supabase Cloud Storage bucket cofai-data."""
+    if not supabase_is_configured():
+        return False
+    supabase_ensure_bucket()
+    status, _, err = supabase_request(
+        "POST",
+        f"/storage/v1/object/{SUPABASE_STORAGE_BUCKET}/{SUPABASE_STORAGE_STATE_FILE}",
+        payload=store,
+        extra_headers={
+            "Content-Type": "application/json",
+            "x-upsert": "true",
+        },
+    )
+    if not (200 <= status < 300):
+        print(f"[Supabase Storage] Write warning ({status}): {err}")
+        return False
+    return True
+
 
 def test_db_connection():
-    """Tests the MySQL database connection and returns connection status details."""
-    conn = get_db_connection()
-    if conn and conn.is_connected():
-        try:
-            cursor = conn.cursor(dictionary=True)
-            cursor.execute("SELECT DATABASE() as db, VERSION() as ver;")
-            result = cursor.fetchone()
-            cursor.close()
-            conn.close()
-            return {
-                "connected": True,
-                "driver": "MySQL",
-                "database": result.get("db") if result else DB_CONFIG["database"],
-                "host": DB_CONFIG["host"],
-                "port": DB_CONFIG["port"],
-                "version": result.get("ver") if result else "8.0",
-                "tableCounts": {
-                    "users": 0,
-                    "predictions": len(HISTORY_RECORDS),
-                    "datasetItems": len(DATASET_ITEMS),
-                    "advisories": 0
-                },
-                "config": DB_CONFIG
-            }
-        except Exception as err:
-            if conn:
-                conn.close()
-            return {"connected": False, "driver": "MySQL", "error": str(err), "config": DB_CONFIG}
+    """Tests the Supabase connection (PostgreSQL tables + Cloud Storage fallback) and returns status details."""
+    if not supabase_is_configured():
+        return {
+            "connected": False,
+            "driver": "Supabase",
+            "database": "public (Supabase)",
+            "host": SUPABASE_CONFIG["host"],
+            "mode": "unconfigured",
+            "schemaReady": False,
+            "error": "SUPABASE_URL or SUPABASE_SECRET_KEY missing in .env",
+            "tableCounts": {
+                "users": 0,
+                "lands": 0,
+                "predictions": 0,
+                "alerts": 0,
+                "datasetItems": 0,
+                "advisories": 0,
+            },
+            "config": SUPABASE_CONFIG,
+        }
+
+    schema_ready = supabase_pg_ready()
+    mode = "postgres" if schema_ready else "supabase_storage"
+
+    counts = {
+        "users": 0,
+        "lands": 0,
+        "predictions": 0,
+        "alerts": 0,
+        "datasetItems": 0,
+        "advisories": 0,
+    }
+
+    if schema_ready:
+        for key, table in [
+            ("users", "users"),
+            ("lands", "lands"),
+            ("predictions", "predictions"),
+            ("alerts", "alerts"),
+            ("datasetItems", "dataset_items"),
+            ("advisories", "advisories"),
+        ]:
+            rows, _ = supabase_pg_get(table, "select=id")
+            counts[key] = len(rows) if rows is not None else 0
+    else:
+        store = supabase_storage_read_store()
+        if isinstance(store, dict):
+            counts["users"] = len(store.get("users") or [])
+            counts["lands"] = len(store.get("lands") or [])
+            counts["predictions"] = len(store.get("predictions") or [])
+            counts["alerts"] = len(store.get("alerts") or [])
+            counts["datasetItems"] = len(store.get("dataset_items") or store.get("datasetItems") or [])
+            counts["advisories"] = len(store.get("advisories") or [])
+
+    auth_status, auth_data, _ = supabase_request("GET", "/auth/v1/admin/users?page=1&per_page=100")
+    auth_users_count = len((auth_data or {}).get("users") or []) if 200 <= auth_status < 300 and isinstance(auth_data, dict) else 0
+
     return {
-        "connected": False,
-        "driver": "Local JSON fallback",
-        "database": DB_CONFIG["database"],
-        "host": DB_CONFIG["host"],
-        "port": DB_CONFIG["port"],
-        "message": "MySQL is unavailable; the Flask app is using local JSON data.",
-        "tableCounts": {
-            "users": 2,
-            "predictions": len(HISTORY_RECORDS) if HISTORY_RECORDS else 5,
-            "datasetItems": len(DATASET_ITEMS) if DATASET_ITEMS else 4,
-            "advisories": 2
-        },
-        "config": DB_CONFIG
+        "connected": True,
+        "driver": "Supabase",
+        "database": "public (Supabase)",
+        "host": SUPABASE_CONFIG["host"],
+        "mode": mode,
+        "schemaReady": schema_ready,
+        "authUsersCount": auth_users_count,
+        "tableCounts": counts,
+        "config": SUPABASE_CONFIG,
     }
 
 # Candidate template directories for flexible execution
