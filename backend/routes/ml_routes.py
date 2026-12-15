@@ -8,14 +8,10 @@ import sys
 import subprocess
 import random
 import glob
-import json
-import urllib.error
-import urllib.request
-from urllib.parse import urlparse
 from config import (
     MODEL_PATH, CLASSES, DATASET_ITEMS, HISTORY_RECORDS,
     training_status, train_local_model, backend_dir,
-    DB_CONFIG, test_db_connection
+    SUPABASE_CONFIG, test_db_connection
 )
 
 ml_bp = Blueprint("ml_routes", __name__)
@@ -640,91 +636,19 @@ def evaluate_model():
 
 @ml_bp.route("/api/db/status", methods=["GET"])
 def flask_db_status():
-    """Check the configured Supabase project and report local storage separately."""
+    """Returns Supabase database configuration and connection status directly from config.py."""
     db_res = test_db_connection()
-    db_res.pop("config", None)
-    supabase_url = (os.environ.get("SUPABASE_URL") or "").strip().rstrip("/")
-    supabase_key = (os.environ.get("SUPABASE_SECRET_KEY") or "").strip()
-    supabase = {
-        "configured": bool(supabase_url and supabase_key),
-        "connected": False,
-        "project": None,
-        "authAccounts": None,
-        "error": "Supabase URL and secret key are not configured"
-    }
-
-    if supabase_url and supabase_key:
-        try:
-            project_host = urlparse(supabase_url).hostname
-            request = urllib.request.Request(
-                f"{supabase_url}/rest/v1/users?select=id&limit=1",
-                headers={
-                    "apikey": supabase_key,
-                    "Authorization": f"Bearer {supabase_key}",
-                    "Prefer": "count=exact",
-                    "Range": "0-0"
-                },
-                method="GET"
-            )
-            with urllib.request.urlopen(request, timeout=6) as response:
-                content_range = response.headers.get("Content-Range", "")
-                table_counts = {}
-                for table in ("users", "lands", "predictions", "alerts", "dataset_items", "advisories"):
-                    count_request = urllib.request.Request(
-                        f"{supabase_url}/rest/v1/{table}?select=id&limit=1",
-                        headers={
-                            "apikey": supabase_key,
-                            "Authorization": f"Bearer {supabase_key}",
-                            "Prefer": "count=exact",
-                            "Range": "0-0"
-                        },
-                        method="HEAD"
-                    )
-                    try:
-                        with urllib.request.urlopen(count_request, timeout=6) as count_response:
-                            count_range = count_response.headers.get("Content-Range", "")
-                            table_counts[table] = count_range.rsplit("/", 1)[-1] if "/" in count_range else None
-                    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError):
-                        table_counts[table] = None
-                auth_count = None
-                auth_request = urllib.request.Request(
-                    f"{supabase_url}/auth/v1/admin/users?page=1&per_page=1000",
-                    headers={
-                        "apikey": supabase_key,
-                        "Authorization": f"Bearer {supabase_key}"
-                    },
-                    method="GET"
-                )
-                try:
-                    with urllib.request.urlopen(auth_request, timeout=6) as auth_response:
-                        auth_payload = json.loads(auth_response.read().decode("utf-8"))
-                        auth_count = len(auth_payload.get("users", []))
-                except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError):
-                    pass
-                supabase.update({
-                    "connected": True,
-                    "project": project_host,
-                    "authAccounts": auth_count,
-                    "userRows": content_range.rsplit("/", 1)[-1] if "/" in content_range else None,
-                    "tableCounts": table_counts,
-                    "error": None
-                })
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError) as err:
-            supabase["project"] = supabase_url
-            supabase["error"] = str(err)
-
     return jsonify({
         "success": True,
         "db": db_res,
-        "supabase": supabase
+        "config": SUPABASE_CONFIG
     })
 
 
 @ml_bp.route("/api/python/status", methods=["GET"])
 def flask_python_status():
-    """Returns Python runtime status and DB connection info directly from config.py."""
+    """Returns Python runtime status and Supabase connection info directly from config.py."""
     db_res = test_db_connection()
-    db_res.pop("config", None)
     return jsonify({
         "success": True,
         "pythonConnected": True,
@@ -735,6 +659,7 @@ def flask_python_status():
             "platform": sys.platform,
             "pid": os.getpid(),
             "backendDir": backend_dir,
+            "dbConfig": SUPABASE_CONFIG,
             "dbStatus": db_res
         }
     })
