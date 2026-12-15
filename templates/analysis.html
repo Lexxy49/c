@@ -1,0 +1,575 @@
+{% extends "base.html" %}
+
+{% block title %}
+Data Analysis &amp; Regional Outbreaks
+{% endblock %}
+
+{% block header_subtitle %}Data Analysis, Live Heatmaps &amp; Regional Surveillance{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/analysis.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js" crossorigin=""></script>
+<style>
+  #analysisFreeMap { z-index: 1; }
+  .cofai-leaflet-pin { background: transparent; border: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <section class="grid-4">
+    <div class="card">
+      <p style="font-size: 0.78rem; font-weight: 600; color: #64748b;">Dataset Balance Rate</p>
+      <h2 id="statBalanceRate" class="tabular-nums" style="font-size: 1.65rem; font-weight: 700; color: #0f172a; margin-top: 0.35rem;">0%</h2>
+      <p id="statBalanceSub" style="font-size: 0.74rem; color: #059669; margin-top: 0.25rem;">Calculated from database</p>
+    </div>
+    <div class="card">
+      <p style="font-size: 0.78rem; font-weight: 600; color: #64748b;">Flagged Images</p>
+      <h2 id="statQualityFlagged" class="tabular-nums" style="font-size: 1.65rem; font-weight: 700; color: #ea580c; margin-top: 0.35rem;">0 Items</h2>
+      <p id="statQualitySub" style="font-size: 0.74rem; color: #64748b; margin-top: 0.25rem;">0 Blurry · 0 Duplicates · 0 Unlabeled</p>
+    </div>
+    <div class="card">
+      <p style="font-size: 0.78rem; font-weight: 600; color: #64748b;">Registered Coffee Lands</p>
+      <h2 id="statTotalLands" class="tabular-nums" style="font-size: 1.65rem; font-weight: 700; color: #0284c7; margin-top: 0.35rem;">0 Lands</h2>
+      <p id="statTotalLandsSub" style="font-size: 0.74rem; color: #64748b; margin-top: 0.25rem;">Across monitored coffee counties</p>
+    </div>
+    <div class="card">
+      <p style="font-size: 0.78rem; font-weight: 600; color: #64748b;">Active Outbreak Alerts</p>
+      <h2 id="statActiveAlerts" class="tabular-nums" style="font-size: 1.65rem; font-weight: 700; color: #e11d48; margin-top: 0.35rem;">0 Alerts</h2>
+      <p id="statActiveAlertsSub" style="font-size: 0.74rem; color: #64748b; margin-top: 0.25rem;">Configured proximity radius</p>
+    </div>
+  </section>
+
+  <!-- Interactive Live Spatial Outbreak Map & Disease Heatmap -->
+  <section class="card" id="analysisMapSection">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+      <div>
+        <h2 style="font-size: 1.15rem; font-weight: 800; color: #0f172a;">Interactive Regional Outbreak Map &amp; Disease Heatmap</h2>
+        <p id="anaMapEngineLabel" style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">Loading live parcel coordinates, disease intensity plume, and Officer surveillance rings...</p>
+      </div>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+        <button type="button" onclick="downloadAnalysisCsv()" class="export-btn" style="display: inline-flex; align-items: center; gap: 5px; color: #059669; border-color: #a7f3d0; background: #ecfdf5;">
+          <i data-lucide="download" style="width: 14px;"></i> Export Risk CSV
+        </button>
+        <a href="/api/history/export?format=csv" class="export-btn" style="display: inline-flex; align-items: center; gap: 5px; text-decoration: none; color: #0f172a;">
+          <i data-lucide="file-spreadsheet" style="width: 14px;"></i> Download Scan Logs CSV
+        </a>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem 0.9rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 0.9rem;">
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+        <select id="anaMapDiseaseFilter" onchange="syncAnalysisMapOverlays()" style="padding: 0.4rem 0.65rem; border-radius: 7px; border: 1px solid #cbd5e1; font-size: 0.78rem; font-weight: 600; background: white;">
+          <option value="All">All Parcels &amp; Scans</option>
+          <option value="Outbreaks">Outbreaks Only</option>
+          <option value="Coffee Leaf Rust">Coffee Leaf Rust</option>
+          <option value="Spider Mites">Red Spider Mites</option>
+          <option value="Healthy">Healthy Baseline</option>
+        </select>
+
+        <select id="anaMapTypeSelect" onchange="changeAnalysisMapTileLayer()" style="padding: 0.4rem 0.65rem; border-radius: 7px; border: 1px solid #cbd5e1; font-size: 0.78rem; background: white;">
+          <option value="streets">OpenStreetMap</option>
+          <option value="satellite">Satellite (Esri)</option>
+          <option value="terrain">Terrain (Topo)</option>
+        </select>
+
+        <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: #334155; cursor: pointer;">
+          <input type="checkbox" id="anaToggleHeatmap" checked onchange="syncAnalysisMapOverlays()"> Disease Heatmap
+        </label>
+        <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: #334155; cursor: pointer;">
+          <input type="checkbox" id="anaToggleGeofences" checked onchange="syncAnalysisMapOverlays()"> Geofence Rings
+        </label>
+        <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: #334155; cursor: pointer;">
+          <input type="checkbox" id="anaToggleMarkers" checked onchange="syncAnalysisMapOverlays()"> Parcel Pins
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+        <button type="button" onclick="fitAnalysisMapBounds()" style="padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid #cbd5e1; background: white; font-size: 0.74rem; font-weight: 600; cursor: pointer;">Fit All</button>
+        <button type="button" onclick="focusAnalysisCounty('Kiambu County')" style="padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid #cbd5e1; background: white; font-size: 0.74rem; font-weight: 600; cursor: pointer;">Kiambu</button>
+        <button type="button" onclick="focusAnalysisCounty('Nyeri County')" style="padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid #cbd5e1; background: white; font-size: 0.74rem; font-weight: 600; cursor: pointer;">Nyeri</button>
+        <button type="button" onclick="focusAnalysisCounty('Kericho County')" style="padding: 0.35rem 0.65rem; border-radius: 6px; border: 1px solid #cbd5e1; background: white; font-size: 0.74rem; font-weight: 600; cursor: pointer;">Kericho</button>
+      </div>
+    </div>
+
+    <div style="position: relative; width: 100%;">
+      <div id="analysisFreeMap" style="height: 440px; width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; background: #f1f5f9;"></div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; font-size: 0.75rem; color: #475569;">
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <span><span class="legend-dot" style="background: #059669;"></span> Healthy Parcel</span>
+        <span><span class="legend-dot" style="background: #ea580c;"></span> Coffee Leaf Rust</span>
+        <span><span class="legend-dot" style="background: #e11d48;"></span> Spider Mites</span>
+        <span><span class="legend-dot" style="background: #0284c7;"></span> Under Surveillance</span>
+      </div>
+      <span id="anaGeofenceCaption" style="font-weight: 600; color: #0f172a;">Officer Radius: 10.0 km · Danger Ring: 2.0 km</span>
+    </div>
+  </section>
+
+  <!-- Primary Charts Row -->
+  <section class="grid-2">
+    <div class="chart-box">
+      <div class="chart-header">
+        <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Disease Class Distribution</h3>
+      </div>
+      <div style="height: 260px; position: relative;">
+        <canvas id="chartDiseasePie"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-header">
+        <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Monthly Upload &amp; Scan Growth</h3>
+      </div>
+      <div style="height: 260px; position: relative;">
+        <canvas id="chartGrowthLine"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- County & Land Parcel Charts Row -->
+  <section class="grid-2">
+    <div class="chart-box">
+      <div class="chart-header">
+        <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Regional Disease Prevalence by County</h3>
+        <span style="font-size: 0.72rem; color: #64748b;">Healthy vs. Outbreaks</span>
+      </div>
+      <div style="height: 260px; position: relative;">
+        <canvas id="chartRegionalBar"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-header">
+        <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Land Parcel Scan Breakdown</h3>
+        <a href="/lands.html" style="font-size: 0.75rem; color: #059669; font-weight: 600; text-decoration: none;">View Lands &rarr;</a>
+      </div>
+      <div style="height: 260px; position: relative;">
+        <canvas id="chartLandBar"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- New Deep-Dive Charts Row: Confidence Bands, Cultivar Risk, Field Reviews -->
+  <section class="grid-3" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem;">
+    <div class="chart-box">
+      <div class="chart-header">
+        <div>
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">AI Confidence Score Distribution</h3>
+          <p id="confAvgCaption" style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Scan confidence bands</p>
+        </div>
+      </div>
+      <div style="height: 250px; position: relative;">
+        <canvas id="chartConfidenceBands"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-header">
+        <div>
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Coffee Cultivar Health vs. Risk</h3>
+          <p style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Registered parcels by coffee variety</p>
+        </div>
+      </div>
+      <div style="height: 250px; position: relative;">
+        <canvas id="chartVarietyRisk"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-header">
+        <div>
+          <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Post-Scan Field Review Audit</h3>
+          <p id="reviewAuditCaption" style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Verification outcomes across logs</p>
+        </div>
+      </div>
+      <div style="height: 250px; position: relative;">
+        <canvas id="chartReviewAudit"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Parcel Outbreak Risk Matrix Table -->
+  <section class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+      <div>
+        <h3 style="font-size: 1rem; font-weight: 800; color: #0f172a;">Parcel Outbreak &amp; Review Matrix</h3>
+        <p style="font-size: 0.76rem; color: #64748b;">Per-parcel acreage, disease classification, logged scans, and field reviews — click Focus Map to inspect coordinates</p>
+      </div>
+      <a href="/history.html" style="font-size: 0.78rem; font-weight: 700; color: #059669; text-decoration: none;">Inspect Full Scan Logs &rarr;</a>
+    </div>
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left;">
+        <thead>
+          <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; color: #475569; text-transform: uppercase; font-size: 0.7rem;">
+            <th style="padding: 0.7rem 0.85rem;">Parcel</th>
+            <th style="padding: 0.7rem 0.85rem;">County</th>
+            <th style="padding: 0.7rem 0.85rem;">Variety</th>
+            <th style="padding: 0.7rem 0.85rem;">Area (Ha)</th>
+            <th style="padding: 0.7rem 0.85rem;">Status</th>
+            <th style="padding: 0.7rem 0.85rem;">Scans</th>
+            <th style="padding: 0.7rem 0.85rem;">Reviews</th>
+            <th style="padding: 0.7rem 0.85rem;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="analysisParcelMatrixBody">
+          <tr>
+            <td colspan="8" style="padding: 1.5rem; text-align: center; color: #64748b;">Loading regional parcel metrics...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Data Quality & Dynamic Proximity Geofence Rules -->
+  <section class="grid-2">
+    <div class="chart-box">
+      <div class="chart-header">
+        <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Data Quality Audit</h3>
+        <span id="auditBadge" style="font-size: 0.74rem; color: #059669; font-weight: 600;">Validated Records</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 0.7rem; font-size: 0.82rem; color: #374151;">
+        <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
+          <span>Validated Leaves</span>
+          <strong id="auditTotalValidated" class="tabular-nums" style="color: #059669;">0 Images (0%)</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
+          <span>Blurry / Out of Focus</span>
+          <strong id="auditBlurry" class="tabular-nums" style="color: #ea580c;">0 Images (0%)</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
+          <span>Duplicate Submissions</span>
+          <strong id="auditDuplicates" class="tabular-nums" style="color: #0284c7;">0 Images (0%)</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span>Missing Labels</span>
+          <strong id="auditMissing" class="tabular-nums" style="color: #e11d48;">0 Images (0%)</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-header">
+        <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Officer Proximity Geofence Rules</h3>
+        <span style="font-size: 0.74rem; color: #64748b; font-weight: 500;">Live Officer Thresholds</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 0.7rem; font-size: 0.82rem; color: #374151;">
+        <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
+          <span>Configured Alert Radius</span>
+          <strong id="geoRadiusVal" class="tabular-nums" style="color: #0f172a;">10.0 km</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
+          <span>Min Infected Leaves Trigger</span>
+          <strong id="geoLeavesLimitVal" class="tabular-nums" style="color: #ea580c;">5 Leaves</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
+          <span>Min Scan Parcel Area</span>
+          <strong id="geoAreaLimitVal" class="tabular-nums" style="color: #059669;">0.5 Ha</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span>Max Neighbor Alerts / Event</span>
+          <strong id="geoMaxAlertsVal" class="tabular-nums" style="color: #0284c7;">25 Alerts</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Early Warning & Pruning Section -->
+  <section class="card" style="margin-top: 0.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 1.25rem;">
+      <div>
+        <h2 style="font-size: 1.2rem; font-weight: 700; color: #0f172a;">
+          Early Warning Signs &amp; Pruning Analytics
+        </h2>
+        <p style="font-size: 0.82rem; color: #64748b; margin-top: 2px;">
+          Correlating leaf wetness, canopy humidity, water protocols, and pruning stages across recorded scans.
+        </p>
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <a href="/treatment.html" class="btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.78rem;">
+          <i data-lucide="scissors" style="width: 14px;"></i> Open Excision Guide
+        </a>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom: 1.35rem;">
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
+        <p style="font-size: 0.74rem; font-weight: 600; color: #64748b;">Early Warning Catch Rate</p>
+        <h3 id="ewStatInterception" class="tabular-nums" style="font-size: 1.5rem; font-weight: 700; color: #059669; margin-top: 2px;">78.4%</h3>
+        <p style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Detected pre-sporulation</p>
+      </div>
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
+        <p style="font-size: 0.74rem; font-weight: 600; color: #64748b;">Pruning Recovery Rate</p>
+        <h3 id="ewStatExcision" class="tabular-nums" style="font-size: 1.5rem; font-weight: 700; color: #0284c7; margin-top: 2px;">87.2%</h3>
+        <p style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Block recovery post-pruning</p>
+      </div>
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
+        <p style="font-size: 0.74rem; font-weight: 600; color: #64748b;">Water-Wash Mite Control</p>
+        <h3 id="ewStatWater" class="tabular-nums" style="font-size: 1.5rem; font-weight: 700; color: #6d28d9; margin-top: 2px;">84.0%</h3>
+        <p style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Non-chemical suppression</p>
+      </div>
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem;">
+        <p style="font-size: 0.74rem; font-weight: 600; color: #64748b;">Microclimate Outbreak Risk</p>
+        <h3 id="ewStatRisk" style="font-size: 1.5rem; font-weight: 700; color: #ea580c; margin-top: 2px;">Moderate</h3>
+        <p id="ewStatRiskSub" class="tabular-nums" style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">74% RH · 5.2h Leaf Wetness</p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 1.35rem;">
+      <div class="chart-box">
+        <div class="chart-header">
+          <div>
+            <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Humidity &amp; Leaf Wetness vs. Outbreak Risk</h3>
+            <p style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">14-day sporulation trend by canopy moisture</p>
+          </div>
+        </div>
+        <div style="height: 270px; position: relative;">
+          <canvas id="chartEarlyWarningCorrelation"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <div>
+            <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Excision Stage Distribution</h3>
+            <p style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">Scans grouped by recommended pruning level</p>
+          </div>
+        </div>
+        <div style="height: 270px; position: relative;">
+          <canvas id="chartExcisionStages"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 1.35rem;">
+      <div class="chart-box">
+        <div class="chart-header">
+          <div>
+            <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Intervention Efficacy Benchmarks</h3>
+            <p style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">Containment and yield protection by control method</p>
+          </div>
+        </div>
+        <div style="height: 270px; position: relative;">
+          <canvas id="chartInterventionEfficacy"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <div>
+            <h3 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">Sanitation &amp; Water Rules</h3>
+            <p style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">Core field handling guidelines (KALRO / CABI)</p>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.8rem;">
+          <div style="padding: 0.65rem 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px;">
+            <strong style="color: #0284c7;">Water-Jet Washing (Spider Mites):</strong>
+            <p style="color: #374151; margin-top: 2px;">Spray 15–20 PSI water upward against leaf undersides between 06:00 and 08:30 to dislodge colonies, shred webs, and suppress eggs.</p>
+          </div>
+          <div style="padding: 0.65rem 0.75rem; background: #fff5f5; border: 1px solid #fecdd3; border-radius: 7px;">
+            <strong style="color: #9f1239;">Rust Water Caution (Coffee Leaf Rust):</strong>
+            <p style="color: #4b5563; margin-top: 2px;">Do not spray plain water or use overhead sprinklers on active rust. Water must only act as a carrier for 2.5 g/L Copper Oxychloride.</p>
+          </div>
+          <div style="padding: 0.65rem 0.75rem; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 7px;">
+            <strong style="color: #166534;">Moderate Pruning &amp; Skirt Lifting:</strong>
+            <p style="color: #374151; margin-top: 2px;">For 15–40% infection, cut lateral branches 5 cm into clean green wood, lift skirts 35–40 cm above soil, and disinfect shears in 70% alcohol.</p>
+          </div>
+          <div style="padding: 0.65rem 0.75rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 7px;">
+            <strong style="color: #92400e;">Canopy &amp; Dust Management:</strong>
+            <p style="color: #374151; margin-top: 2px;">Maintain 35–45% agroforestry shade, plant Napier grass borders against road dust, and apply foliar Potassium and Calcium.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.35rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <h3 style="font-size: 1rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
+            <i data-lucide="sliders" style="color: #059669; width: 17px;"></i>
+            Pruning &amp; Moisture Decision Simulator
+          </h3>
+          <p style="font-size: 0.78rem; color: #64748b;">
+            Adjust infection coverage and canopy weather to preview recommended pruning steps and yield impact.
+          </p>
+        </div>
+        <span id="simRiskBadge" style="padding: 3px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; background: #ffedd5; color: #9a3412;">
+          Risk Level: Moderate
+        </span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.15rem;">
+        <div>
+          <label for="simDiseaseSelect" style="font-size: 0.75rem; font-weight: 600; color: #374151;">Target Pathogen / Pest</label>
+          <select id="simDiseaseSelect" onchange="runSimulation()" style="width: 100%; margin-top: 4px; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.84rem; font-weight: 600; background: white;">
+            <option value="Coffee Leaf Rust">Coffee Leaf Rust (Hemileia vastatrix)</option>
+            <option value="Spider Mites">Red Spider Mites (Oligonychus coffeae)</option>
+          </select>
+        </div>
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; color: #374151;">
+            <span>Infection Surface Area</span>
+            <span id="lblSimInfection" class="tabular-nums" style="color: #ea580c;">25% (Moderate)</span>
+          </div>
+          <input type="range" id="simInfectionSlider" min="1" max="80" value="25" oninput="runSimulation()" style="width: 100%; margin-top: 8px; accent-color: #ea580c;">
+        </div>
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; color: #374151;">
+            <span>Relative Humidity</span>
+            <span id="lblSimHumidity" class="tabular-nums" style="color: #0284c7;">78% (Humid)</span>
+          </div>
+          <input type="range" id="simHumiditySlider" min="30" max="95" value="78" oninput="runSimulation()" style="width: 100%; margin-top: 8px; accent-color: #0284c7;">
+        </div>
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; color: #374151;">
+            <span>Leaf Wetness Duration</span>
+            <span id="lblSimWetness" class="tabular-nums" style="color: #059669;">6.0 Hours</span>
+          </div>
+          <input type="range" id="simWetnessSlider" min="0" max="14" step="0.5" value="6" oninput="runSimulation()" style="width: 100%; margin-top: 8px; accent-color: #059669;">
+        </div>
+      </div>
+
+      <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.15rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 0.75rem;">
+          <div>
+            <span style="font-size: 0.74rem; font-weight: 600; color: #64748b;">Recommended Action Protocol</span>
+            <h4 id="simStageTitle" style="font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-top: 2px;">
+              Stage 2 - Moderate Lateral Branch Pruning
+            </h4>
+          </div>
+          <div style="text-align: right;">
+            <span style="font-size: 0.74rem; font-weight: 600; color: #64748b;">Projected Yield Saved</span>
+            <div id="simYieldSaved" class="tabular-nums" style="font-size: 1.05rem; font-weight: 700; color: #059669;">680 kg / Ha (~$2,618 USD)</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; font-size: 0.8rem;">
+          <div>
+            <strong style="color: #0f172a; display: flex; align-items: center; gap: 4px;">
+              <i data-lucide="scissors" style="width: 14px; color: #ea580c;"></i> Pruning &amp; Excision
+            </strong>
+            <p id="simExcisionText" style="color: #374151; margin-top: 3px; line-height: 1.45;">
+              Cut primary lateral branches 5 cm back into healthy green wood beyond the last lesion. Remove lower branches within 35–40 cm of soil to prevent rain splash.
+            </p>
+          </div>
+          <div>
+            <strong style="color: #0f172a; display: flex; align-items: center; gap: 4px;">
+              <i data-lucide="droplet" style="width: 14px; color: #0284c7;"></i> Water &amp; Moisture Protocol
+            </strong>
+            <p id="simWaterText" style="color: #374151; margin-top: 3px; line-height: 1.45;">
+              Use water strictly as a carrier for Copper Oxychloride 50 WP (50 g per 20 L tank) applied within 24 hours of cutting to seal wounds.
+            </p>
+          </div>
+          <div style="grid-column: 1 / -1; background: #f8fafc; padding: 0.75rem; border-radius: 7px; border: 1px solid #e2e8f0;">
+            <strong style="color: #0f172a; display: flex; align-items: center; gap: 4px;">
+              <i data-lucide="book-open" style="width: 14px; color: #059669;"></i> Agronomic Standard (KALRO / CABI / WCR)
+            </strong>
+            <p id="simInternetText" style="color: #374151; margin-top: 3px;">
+              World Coffee Research standard: maintain 35–45% agroforestry shade (e.g. Grevillea robusta) to reduce continuous morning dew while preserving leaf turgor.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Outbreak Classification Summary -->
+  <section class="card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 1.25rem;">
+      <div>
+        <h2 style="font-size: 1.2rem; font-weight: 700; color: #0f172a;">
+          Major vs. Minor Outbreak Criteria &amp; Early Signals
+        </h2>
+        <p style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">
+          Thresholds based on Kushalappa &amp; Eskes (1989), Avelino et al. (2018), Zambolim (2016), and KALRO guidelines.
+        </p>
+      </div>
+      <a href="/treatment.html" class="btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.78rem;">
+        Open Literature Review
+      </a>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 1.35rem;">
+      <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 1.15rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+          <span style="font-size: 0.76rem; font-weight: 700; color: #166534;">Minor Outbreak (Endemic Baseline)</span>
+          <span style="font-size: 0.72rem; color: #166534; font-weight: 600;">Lag Phase</span>
+        </div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: #0f172a;">Localized Low-Incidence Inoculum</h3>
+        <p style="font-size: 0.8rem; color: #374151; margin-top: 4px; line-height: 1.45;">
+          Auto-infection does not yet outpace natural spore loss:
+        </p>
+        <ul style="list-style: disc; margin-left: 1.25rem; margin-top: 6px; font-size: 0.78rem; color: #14532d; display: flex; flex-direction: column; gap: 4px;">
+          <li><strong>Leaf Incidence &lt; 10%:</strong> Fewer than 10 in 100 surveyed leaves affected.</li>
+          <li><strong>Canopy Severity &lt; 15%:</strong> Premature defoliation remains under 5%.</li>
+          <li><strong>Spatial Spread:</strong> Isolated to single trees; no cluster alerts within 1 km.</li>
+          <li><strong>Yield Impact:</strong> &lt; 5%–10% variance; managed via cultural controls.</li>
+          <li><strong>Response:</strong> Spot excision and skirt pruning 35 cm above soil.</li>
+        </ul>
+      </div>
+
+      <div style="background: #fff5f5; border: 1px solid #fecdd3; border-radius: 8px; padding: 1.15rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+          <span style="font-size: 0.76rem; font-weight: 700; color: #9f1239;">Major Outbreak (Epidemic Phase)</span>
+          <span style="font-size: 0.72rem; color: #9f1239; font-weight: 600;">Logarithmic Phase</span>
+        </div>
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: #0f172a;">Severe Multi-Parcel Defoliation</h3>
+        <p style="font-size: 0.8rem; color: #374151; margin-top: 4px; line-height: 1.45;">
+          Crossing these thresholds risks major defoliation and berry abortion:
+        </p>
+        <ul style="list-style: disc; margin-left: 1.25rem; margin-top: 6px; font-size: 0.78rem; color: #881337; display: flex; flex-direction: column; gap: 4px;">
+          <li><strong>Leaf Incidence &ge; 20%–30%:</strong> Exponential auto-infection threshold crossed.</li>
+          <li><strong>Canopy Severity &gt; 40%:</strong> Defoliation exceeding 30%–50% on bearing laterals.</li>
+          <li><strong>Spatial Spread:</strong> &ge; 2 neighbor alerts within a 2.0 km radius.</li>
+          <li><strong>Yield Impact:</strong> 30%–70% harvest loss and lateral branch dieback.</li>
+          <li><strong>Response:</strong> Curative systemic fungicide, heavy pruning, or 45° stumping.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.15rem;">
+      <h4 style="font-size: 0.94rem; font-weight: 700; color: #0f172a; margin-bottom: 0.75rem;">
+        Specimen Benchmarks
+      </h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; display: flex; gap: 0.75rem; padding: 0.75rem; align-items: center;">
+          <img id="anaImgMinorRust" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Crect width='90' height='90' fill='%23f1f3ef'/%3E%3C/svg%3E" alt="Minor Outbreak Specimen" style="width: 84px; height: 84px; object-fit: cover; border-radius: 6px;">
+          <div>
+            <span style="font-size: 0.7rem; font-weight: 600; color: #059669;">Minor Inoculum</span>
+            <h5 style="font-size: 0.86rem; font-weight: 700; color: #0f172a; margin-top: 2px;">Isolated Rust Pustule</h5>
+            <p style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">Single spot &lt;10% area; responds to targeted spot excision.</p>
+          </div>
+        </div>
+
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; display: flex; gap: 0.75rem; padding: 0.75rem; align-items: center;">
+          <img id="anaImgMajorRust" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Crect width='90' height='90' fill='%23f1f3ef'/%3E%3C/svg%3E" alt="Major Outbreak Specimen" style="width: 84px; height: 84px; object-fit: cover; border-radius: 6px;">
+          <div>
+            <span style="font-size: 0.7rem; font-weight: 600; color: #e11d48;">Major Inoculum</span>
+            <h5 style="font-size: 0.86rem; font-weight: 700; color: #0f172a; margin-top: 2px;">Severe Coalescing Rust</h5>
+            <p style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">&gt;40% coalescing spots with yellowing; requires systemic spray.</p>
+          </div>
+        </div>
+
+        <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; display: flex; gap: 0.75rem; padding: 0.75rem; align-items: center;">
+          <img id="anaImgMite" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Crect width='90' height='90' fill='%23f1f3ef'/%3E%3C/svg%3E" alt="Mite Specimen" style="width: 84px; height: 84px; object-fit: cover; border-radius: 6px;">
+          <div>
+            <span style="font-size: 0.7rem; font-weight: 600; color: #ea580c;">Spider Mite Inoculum</span>
+            <h5 style="font-size: 0.86rem; font-weight: 700; color: #0f172a; margin-top: 2px;">Bronzing &amp; Silk Webbing</h5>
+            <p style="font-size: 0.74rem; color: #64748b; margin-top: 2px;">Fine stippling suppressed with 15–20 PSI water washes.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/analysis.js"></script>
+{% endblock %}

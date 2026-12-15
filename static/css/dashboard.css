@@ -1,0 +1,218 @@
+/* Professional Polish Dashboard CSS */
+@import url('/static/css/index.css');
+
+.role-switcher-banner {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.banner-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.banner-subtitle {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.role-btn-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.role-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.role-btn:hover {
+  border-color: #10b981;
+  color: #0f172a;
+}
+
+.role-btn.active {
+  background: #10b981;
+  color: white;
+  border-color: #10b981;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+}
+
+.metric-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.metric-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-value-rust { color: #ea580c; }
+.metric-value-healthy { color: #10b981; }
+.metric-value-mites { color: #e11d48; }
+.metric-value-info { color: #0284c7; }
+.metric-value-neutral { color: #64748b; }
+
+.progress-track {
+  height: 5px;
+  background: #f1f5f9;
+  margin-top: 0.75rem;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.bg-emerald { background: #10b981; }
+.bg-rust { background: #ea580c; }
+.bg-healthy { background: #10b981; }
+.bg-mites { background: #e11d48; }
+.bg-sky { background: #0284c7; }
+.bg-dark { background: #0f172a; }
+.bg-muted { background: #64748b; }
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.card-header-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.card-header-subtitle {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.btn-action {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+
+.table-empty-cell {
+  text-align: center;
+  color: #64748b;
+  padding: 2rem;
+}
+
+.hidden-view {
+  display: none !important;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  text-align: left;
+}
+
+.data-table th {
+  background: #f8fafc;
+  padding: 0.75rem 0.9rem;
+  font-weight: 600;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.75rem;
+}
+
+.data-table td {
+  padding: 0.85rem 0.9rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1e293b;
+}
+
+.data-table tr:hover {
+  background: #f8fafc;
+}
+
+.badge {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.badge-healthy { background: #dcfce7; color: #15803d; }
+.badge-rust { background: #ffedd5; color: #c2410c; }
+.badge-mites { background: #fee2e2; color: #b91c1c; }
+.badge-invalid { background: #f1f5f9; color: #475569; }
+
+.alert-box {
+  background: #0f172a;
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #1e293b;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+}
+
+.alert-content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.alert-badge {
+  width: 44px;
+  height: 40px;
+  background: #10b981;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.alert-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.alert-desc {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.alert-link {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}

@@ -1,0 +1,1493 @@
+{
+  "users": [
+    {
+      "id": "USR-8821",
+      "name": "Wanjiku Kamau",
+      "email": "wanjiku.kamau@kiambufarmers.co.ke",
+      "phone": "+254 712 345 678",
+      "role": "Farmer",
+      "county": "Kiambu County",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80",
+      "farmName": "Kiambu Block A4",
+      "createdDate": "2025-11-12",
+      "created_at": "2025-11-12 09:00:00"
+    },
+    {
+      "id": "USR-102",
+      "name": "Peter Kiprono",
+      "email": "peter.kiprono@cofai-agri.org",
+      "phone": "+254 723 112 233",
+      "role": "Farmer",
+      "county": "Kericho County",
+      "avatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=250&q=80",
+      "farmName": "Rift Valley Estate",
+      "createdDate": "2025-10-15",
+      "created_at": "2025-10-15 08:30:00"
+    },
+    {
+      "id": "USR-103",
+      "name": "Grace Muthoni",
+      "email": "grace.muthoni@nyericoffee.or.ke",
+      "phone": "+254 734 556 789",
+      "role": "Farmer",
+      "county": "Nyeri County",
+      "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=250&q=80",
+      "farmName": "Tetu Highland Gardens",
+      "createdDate": "2025-12-01",
+      "created_at": "2025-12-01 10:15:00"
+    },
+    {
+      "id": "USR-104",
+      "name": "Samuel Mwangi",
+      "email": "samuel.mwangi@centralagri.co.ke",
+      "phone": "+254 745 889 900",
+      "role": "Farmer",
+      "county": "Kiambu County",
+      "avatar": "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=250&q=80",
+      "farmName": "Chania River Coffee Farm",
+      "createdDate": "2026-01-05",
+      "created_at": "2026-01-05 11:20:00"
+    },
+    {
+      "id": "USR-9010",
+      "name": "Dr. Joseph Omondi",
+      "email": "omondi@kalro.org",
+      "phone": "+254 722 987 654",
+      "role": "Agricultural Officer",
+      "county": "Nyeri County",
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=250&q=80",
+      "farmName": "KALRO Coffee Research Station",
+      "createdDate": "2025-09-01",
+      "created_at": "2025-09-01 07:00:00"
+    },
+    {
+      "id": "USR-0001",
+      "name": "System Admin",
+      "email": "admin@coffeediseasesystem.org",
+      "phone": "+254 700 000 000",
+      "role": "Administrator",
+      "county": "Nairobi",
+      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80",
+      "farmName": "Headquarters",
+      "createdDate": "2025-01-01",
+      "created_at": "2025-01-01 00:00:00"
+    }
+  ],
+  "lands": [
+    {
+      "id": "LND-101",
+      "farmer_id": "USR-8821",
+      "land_name": "Kiambu Block A4 (Lower River Valley)",
+      "latitude": -1.1714,
+      "longitude": 36.8356,
+      "area_size": 4.5,
+      "location_description": "Kiambu Sub-County, Lower Slopes near Chania River",
+      "coffee_variety": "SL28 & Ruiru 11",
+      "county": "Kiambu County",
+      "status": "Spider Mites",
+      "total_scans": 11,
+      "last_scan_date": "2026-12-15 10:42:39",
+      "created_at": "2025-11-15 08:00:00"
+    },
+    {
+      "id": "LND-102",
+      "farmer_id": "USR-8821",
+      "land_name": "Kiambu Block C2 (East Ridge)",
+      "latitude": -1.162,
+      "longitude": 36.848,
+      "area_size": 3.2,
+      "location_description": "Kiambu East Ridge, Elevation 1,750m",
+      "coffee_variety": "Batian Hybrid",
+      "county": "Kiambu County",
+      "status": "Healthy",
+      "total_scans": 2,
+      "last_scan_date": "2026-07-30 09:15:42",
+      "created_at": "2025-11-20 09:30:00"
+    },
+    {
+      "id": "LND-103",
+      "farmer_id": "USR-8821",
+      "land_name": "Kiambu North Highlands Plot 7",
+      "latitude": -1.155,
+      "longitude": 36.829,
+      "area_size": 6,
+      "location_description": "Northern Kiambu High Altitude Block",
+      "coffee_variety": "SL34 Specialty",
+      "county": "Kiambu County",
+      "status": "Spider Mites",
+      "total_scans": 1,
+      "last_scan_date": "2026-07-29 11:45:00",
+      "created_at": "2025-12-01 10:00:00"
+    },
+    {
+      "id": "LND-401",
+      "farmer_id": "USR-104",
+      "land_name": "Chania Valley Coffee Parcel 3",
+      "latitude": -1.168,
+      "longitude": 36.839,
+      "area_size": 3.5,
+      "location_description": "Kiambu-Muranga border zone (0.8km from Block A4)",
+      "coffee_variety": "Ruiru 11",
+      "county": "Kiambu County",
+      "status": "Under Surveillance",
+      "total_scans": 1,
+      "last_scan_date": "2026-08-01 14:00:00",
+      "created_at": "2026-01-08 09:00:00"
+    },
+    {
+      "id": "LND-301",
+      "farmer_id": "USR-103",
+      "land_name": "Nyeri Hillside Sector 1",
+      "latitude": -0.4201,
+      "longitude": 36.9476,
+      "area_size": 2.8,
+      "location_description": "Mount Kenya Foothills, Nyeri South",
+      "coffee_variety": "SL28 Arabica",
+      "county": "Nyeri County",
+      "status": "Healthy",
+      "total_scans": 3,
+      "last_scan_date": "2026-08-02 16:20:00",
+      "created_at": "2025-12-05 14:00:00"
+    },
+    {
+      "id": "LND-302",
+      "farmer_id": "USR-103",
+      "land_name": "Nyeri Highland Terrace Block B",
+      "latitude": -0.412,
+      "longitude": 36.955,
+      "area_size": 4.1,
+      "location_description": "Tetu Sub-County, Nyeri North",
+      "coffee_variety": "SL34 Arabica",
+      "county": "Nyeri County",
+      "status": "Coffee Leaf Rust",
+      "total_scans": 2,
+      "last_scan_date": "2026-08-03 10:15:00",
+      "created_at": "2025-12-10 11:30:00"
+    },
+    {
+      "id": "LND-201",
+      "farmer_id": "USR-102",
+      "land_name": "Rift Valley Highlands Plot 1",
+      "latitude": -0.3689,
+      "longitude": 35.2863,
+      "area_size": 8,
+      "location_description": "Kericho Green Belt, West Slope",
+      "coffee_variety": "Ruiru 11",
+      "county": "Kericho County",
+      "status": "Spider Mites",
+      "total_scans": 2,
+      "last_scan_date": "2026-08-02 15:40:00",
+      "created_at": "2025-10-20 08:45:00"
+    },
+    {
+      "id": "LND-202",
+      "farmer_id": "USR-102",
+      "land_name": "Kericho River Valley Orchard",
+      "latitude": -0.375,
+      "longitude": 35.295,
+      "area_size": 5.2,
+      "location_description": "Chebulu River Basin, Kericho",
+      "coffee_variety": "Batian",
+      "county": "Kericho County",
+      "status": "Healthy",
+      "total_scans": 1,
+      "last_scan_date": "2026-07-28 13:10:00",
+      "created_at": "2025-11-01 09:15:00"
+    }
+  ],
+  "predictions": [
+    {
+      "id": "PRD-20559-387",
+      "scan_id": "PRD-20559-387",
+      "land_id": "LND-101",
+      "land_name": "Kiambu Block A4 (Lower River Valley)",
+      "farmer_id": "USR-8821",
+      "farmer_name": "Wanjiku Kamau",
+      "userId": "USR-8821",
+      "userName": "Wanjiku Kamau",
+      "userRole": "Farmer",
+      "imageId": "IMG-9823",
+      "imageUrl": "/Datasets/archive1/coffee___red_spider_mite/C10P13E2.jpg",
+      "image_path": "/Datasets/archive1/coffee___red_spider_mite/C10P13E2.jpg",
+      "diseaseClass": "Spider Mites",
+      "disease_detected": "Spider Mites",
+      "confidenceScore": 93.4,
+      "confidence_score": 93.4,
+      "probabilities": {
+        "healthy": 2.4,
+        "rust": 2.8,
+        "mites": 93.4,
+        "invalid": 1.4
+      },
+      "predictionTimeMs": 128,
+      "treatment": {
+        "id": "Spider Mites",
+        "name": "Red Spider Mite Infestation",
+        "scientificName": "Oligonychus coffeae",
+        "description": "Microscopic arachnid pests that pierce leaf cells to extract sap, causing bronzing, stippling, and fine silken webbing across upper leaf surfaces.",
+        "symptoms": [
+          "Bronze or rusty-brown leaf discoloration",
+          "Yellow stippling/speckling along leaf veins",
+          "Fine silk webbing on leaf underside"
+        ],
+        "causes": [
+          "Dry, dusty conditions and hot weather",
+          "Pesticide misuse destroying natural predators"
+        ],
+        "severity": "Moderate",
+        "earlyWarningSigns": {
+          "stage": "Stage 0 - Microscopic Stippling & Foliar Luster Loss",
+          "visualCues": [
+            "Subtle pinprick yellow stippling along midrib and secondary lateral veins",
+            "Loss of natural waxy sheen/luster on upper foliage (leaves appear dull and dusty)",
+            "Microscopic silken strands spanning leaf petiole crevices visible with 10x hand lens",
+            "Active nymph clusters along lower leaf veins before broad bronzing occurs"
+          ],
+          "incubationDays": 7,
+          "latencyWindow": "5 to 9 days from egg to reproductive adult under warm weather (>26\u00b0C)",
+          "environmentalTriggers": {
+            "humidity": "< 50% Dry Ambient Relative Humidity",
+            "leafWetness": "< 1 hour wetness (prolonged drought > 10 consecutive rainless days)",
+            "temp": "> 27\u00b0C ambient temperature accelerates egg incubation by 250%",
+            "shadeCondition": "Zero or sparse canopy shade exposing leaves to intense thermal stress and dust"
+          },
+          "fieldScoutingChecklist": [
+            "Tap foliage over white paper sheet and look for moving reddish-brown specks",
+            "Inspect bushes directly bordering unpaved dirt roads (dust vectors)",
+            "Check upper canopy leaves directly exposed to full afternoon sun"
+          ],
+          "alertMessage": "EARLY WARNING: Vein stippling and micro-webbing detected! High-pressure water spraying on leaf undersides will disrupt colonies and destroy eggs without requiring chemical acaricides."
+        },
+        "excisionAndRemoval": {
+          "waterProtocols": {
+            "directive": "PRIMARY NON-CHEMICAL INTERVENTION: HIGH-PRESSURE WATER-JET WASH",
+            "technique": "Spray pressurized water streams directly at leaf undersides where colonies reside.",
+            "spiderMitesWaterJet": {
+              "nozzlePressure": "15 - 20 PSI (Pencil-stream or coarse fan nozzle)",
+              "timing": "Early morning (06:00 - 08:30) before ambient heat peaks",
+              "purpose": "Physically dislodges adult mites, shreds protective silk webs, drowns eggs, and raises boundary micro-humidity which halts mite egg viability",
+              "frequency": "Repeat every 3 to 4 days for 2 cycles to interrupt hatching eggs"
+            },
+            "rustWaterCaution": {
+              "warning": "Coordinate with Rust Status: Ensure plot does not have concurrent rust infection before widespread water blasting.",
+              "explanation": "High water impact is benign for mites but would splash rust spores if rust pustules are present.",
+              "permittedUsage": "Use targeted water-jet specifically on mite-flagged bushes."
+            }
+          },
+          "sanitationPruningStages": {
+            "mild": {
+              "range": "< 15% Leaf Area Damaged (Stage 1: Water Wash & Targeted Picking)",
+              "action": "Water-Jet Foliar Wash & Selective Plucking of Webbed Leaves",
+              "tool": "High-pressure knapsack sprayer with clean water, secateurs",
+              "steps": [
+                "Direct high-pressure clean water spray upward against undersides of affected leaves",
+                "Manually pinch off leaves with dense web mats and place into bucket of soapy water",
+                "Apply neem oil emulsion (10ml neem oil + 2ml liquid soap per liter of water) 2 hours after water spray dries"
+              ],
+              "disposal": "Submerge plucked leaves into soapy water bucket to drown mites; do not leave on ground."
+            },
+            "moderate": {
+              "range": "15% - 40% Leaf Bronzing (Stage 2: Branch Pruning & Canopy Irrigation)",
+              "action": "Selective Branch Pruning & Overhead Micro-Sprinkler Irrigation",
+              "tool": "Sterilized bypass shears, misting nozzle",
+              "steps": [
+                "Snip severely bronzed, brittle twigs back to healthy node with active sap flow",
+                "Clear dead inner twigs that harbor dormant mite overwintering colonies",
+                "Apply potassium salt of fatty acids (insecticidal soap 20g/L) or Abamectin 1.8% EC (1ml/L)",
+                "Damp down surrounding farm roads and pathways with water to suppress dust clouds"
+              ],
+              "disposal": "Burn or deep-bury brittle twigs away from coffee field."
+            },
+            "severe": {
+              "range": "> 40% Defoliation & Scorching (Stage 3: Severe Pruning & Predatory Release)",
+              "action": "Corrective Heavy Pruning & Biological Predatory Mite Inoculation",
+              "tool": "Pruning saw, shears, acaricide spray",
+              "steps": [
+                "Cut back scorched, defoliated branches into second-year wood to stimulate vigorous flush",
+                "Spray selective acaricide (Spiromesifen 22.9% SC at 0.8ml/L) ensuring total underside coverage",
+                "Introduce predatory phytoseiid mites (Phytoseiulus persimilis or Neoseiulus californicus) 14 days after acaricide application",
+                "Apply generous organic mulch and irrigate root zone to relieve tree water deficit"
+              ],
+              "disposal": "Bag and safely incinerate heavily webbed branches."
+            },
+            "toolSterilization": "Wipe secateurs with 70% alcohol between trees to avoid transferring microscopic mite eggs."
+          },
+          "internetAgronomicPractices": {
+            "source": "CABI Invasive Species Compendium / KALRO Horticultural & Coffee Research Protocols",
+            "practices": [
+              "Dust-Suppression Vegetative Windbreaks: Plant thick rows of Napier grass (Pennisetum purpureum) along farm roadsides to filter 90% of road dust that triggers mite blooms.",
+              "Roadside Water Damping: Lightly spray water on dirt access tracks during dry harvest seasons to eliminate dust plumes.",
+              "Predator Conservation: Avoid broad-spectrum synthetic pyrethroids (e.g. Cypermethrin) which kill beneficial predatory thrips, ladybird beetles (Stethorus), and phytoseiid mites.",
+              "Foliar Potassium Silicate: Spray soluble potassium silicate (2g/L) to deposit hard silica crystals in leaf epidermis, breaking mite piercing mouthparts."
+            ]
+          }
+        },
+        "recommendedTreatment": [
+          "Apply miticide/acaricide targeted for spider mites",
+          "Spray high-pressure water streams on lower canopy"
+        ],
+        "preventionMethods": [
+          "Preserve predatory phytoseiid mites",
+          "Avoid broad-spectrum synthetic insecticides"
+        ],
+        "organicOptions": [
+          "Insecticidal Soap",
+          "Neem seed extract"
+        ],
+        "chemicalOptions": [
+          "Abamectin 1.8% EC",
+          "Spirodiclofen 240 SC"
+        ]
+      },
+      "timestamp": "2026-12-15 10:42:39",
+      "scan_date": "2026-12-15 10:42:39",
+      "location": "Kiambu County",
+      "latitude": -1.1714,
+      "longitude": 36.8356,
+      "imageQuality": "High",
+      "resolution": "1920x1080"
+    },
+    {
+      "id": "PRD-20547-269",
+      "scan_id": "PRD-20547-269",
+      "land_id": "LND-101",
+      "land_name": "Kiambu Block A4 (Lower River Valley)",
+      "farmer_id": "USR-8821",
+      "farmer_name": "Wanjiku Kamau",
+      "userId": "USR-8821",
+      "userName": "Wanjiku Kamau",
+      "userRole": "Farmer",
+      "imageId": "IMG-3867",
+      "imageUrl": "/Datasets/archive1/coffee___healthy/C10P10H1.jpg",
+      "image_path": "/Datasets/archive1/coffee___healthy/C10P10H1.jpg",
+      "diseaseClass": "Healthy",
+      "disease_detected": "Healthy",
+      "confidenceScore": 98.7,
+      "confidence_score": 98.7,
+      "probabilities": {
+        "healthy": 98.7,
+        "rust": 0.6,
+        "mites": 0.4,
+        "invalid": 0.3
+      },
+      "predictionTimeMs": 128,
+      "treatment": {
+        "id": "Healthy",
+        "name": "Healthy Coffee Plant",
+        "scientificName": "Coffea arabica / Coffea canephora",
+        "description": "Leaf surface exhibits robust chlorophyll pigmentation with intact cell walls, even cuticle thickness, and zero signs of hemileia vastatrix rust pustules or spider mite stippling.",
+        "symptoms": [
+          "Lush dark green foliage with glossy cuticle layer",
+          "Normal venation and symmetrical leaf surface",
+          "Absence of lesions, rust spores, or yellow halos"
+        ],
+        "causes": [
+          "Optimal soil moisture and nutrient balance",
+          "Proper shade canopy management"
+        ],
+        "severity": "None",
+        "earlyWarningSigns": {
+          "stage": "Stage 0 - Vigilant Maintenance",
+          "visualCues": [
+            "Glossy waxy cuticle",
+            "Intact green leaf veins",
+            "Normal stomatal aperture without stippling"
+          ],
+          "incubationDays": 0,
+          "environmentalTriggers": {
+            "humidity": "40% - 65%",
+            "leafWetness": "< 2 hours",
+            "temp": "18-23\u00b0C",
+            "shadeCondition": "35-40%"
+          },
+          "fieldScoutingChecklist": [
+            "Bi-weekly zigzag scout across 20 bushes/Ha",
+            "Check leaf undersides on 5 leaves/tier"
+          ],
+          "alertMessage": "Foliage in peak health. Maintain preventative cultural hygiene."
+        },
+        "excisionAndRemoval": {
+          "waterProtocols": {
+            "directive": "Maintain Ground Drip Irrigation & Minimize Free Canopy Wetness",
+            "technique": "Direct water at root zone via drip lines; avoid overhead sprinkler wetting of foliage.",
+            "spiderMitesWaterJet": {
+              "nozzlePressure": "N/A - Baseline",
+              "timing": "Morning root saturation",
+              "purpose": "Maintain leaf turgor",
+              "frequency": "Weekly"
+            },
+            "rustWaterCaution": {
+              "warning": "Avoid foliar wetting",
+              "explanation": "Leaf wetness > 6h triggers spore germination",
+              "permittedUsage": "Ground drip only"
+            }
+          },
+          "sanitationPruningStages": {
+            "mild": {
+              "range": "0% - 5%",
+              "action": "Desuckering",
+              "tool": "Sterilized bypass shears",
+              "steps": [
+                "Remove vertical water shoots"
+              ],
+              "disposal": "Field mulch"
+            },
+            "moderate": {
+              "range": "5% - 15%",
+              "action": "Canopy Aeration & Skirt Lifting",
+              "tool": "Pruning saw",
+              "steps": [
+                "Lift lower canopy 30cm"
+              ],
+              "disposal": "Compost"
+            },
+            "severe": {
+              "range": "N/A",
+              "action": "Standard 5-year cycle",
+              "tool": "Saw",
+              "steps": [
+                "Cycle older wood"
+              ],
+              "disposal": "Firewood"
+            },
+            "toolSterilization": "Dip tools in 70% alcohol or 1:10 bleach solution."
+          },
+          "internetAgronomicPractices": {
+            "source": "KALRO / CABI / World Coffee Research",
+            "practices": [
+              "Regulate agroforestry shade to 35-45%",
+              "Foliar zinc & boron spray",
+              "Napier grass windbreak borders"
+            ]
+          }
+        },
+        "recommendedTreatment": [
+          "Maintain scheduled organic mulch and canopy pruning",
+          "Continue regular biometric leaf surveillance every 14 days"
+        ],
+        "preventionMethods": [
+          "Foliar nutrition checks",
+          "Ensure 50-60% shade canopy"
+        ],
+        "organicOptions": [
+          "Maintain organic mulch layer"
+        ],
+        "chemicalOptions": [
+          "N/A - Plant is Healthy"
+        ]
+      },
+      "timestamp": "2026-12-15 10:42:27",
+      "scan_date": "2026-12-15 10:42:27",
+      "location": "Kiambu County",
+      "latitude": -1.1714,
+      "longitude": 36.8356,
+      "imageQuality": "High",
+      "resolution": "1920x1080"
+    },
+    {
+      "id": "PRD-20540-919",
+      "scan_id": "PRD-20540-919",
+      "land_id": "LND-101",
+      "land_name": "Kiambu Block A4 (Lower River Valley)",
+      "farmer_id": "USR-8821",
+      "farmer_name": "Wanjiku Kamau",
+      "userId": "USR-8821",
+      "userName": "Wanjiku Kamau",
+      "userRole": "Farmer",
+      "imageId": "IMG-9725",
+      "imageUrl": "/Datasets/archive1/coffee___rust/C10P10E2.jpg",
+      "image_path": "/Datasets/archive1/coffee___rust/C10P10E2.jpg",
+      "diseaseClass": "Coffee Leaf Rust",
+      "disease_detected": "Coffee Leaf Rust",
+      "confidenceScore": 96.8,
+      "confidence_score": 96.8,
+      "probabilities": {
+        "healthy": 1.2,
+        "rust": 96.8,
+        "mites": 1.5,
+        "invalid": 0.5
+      },
+      "predictionTimeMs": 128,
+      "treatment": {
+        "id": "Coffee Leaf Rust",
+        "name": "Coffee Leaf Rust",
+        "scientificName": "Hemileia vastatrix",
+        "description": "A devastating fungal pathogen causing powdery orange-yellow spots on the underside of coffee leaves, leading to premature defoliation and yield reduction.",
+        "symptoms": [
+          "Powdery orange spots on lower leaf surface",
+          "Yellow chlorotic halos on upper leaf surface",
+          "Early leaf drop"
+        ],
+        "causes": [
+          "High humidity (>80%) and warm temperatures (15-28\u00b0C)",
+          "Wind and splash dispersion of urediniospores"
+        ],
+        "severity": "High",
+        "earlyWarningSigns": {
+          "stage": "Stage 0 - Incipient Pre-Sporulation (Chlorotic Fleck Stage)",
+          "visualCues": [
+            "Translucent pale yellow chlorotic pinhead flecks (1-3mm) on upper leaf surface",
+            "Absence of powdery orange pustules on underside (spores incubating in mesophyll)",
+            "Faint translucent circular halos visible against sunlight"
+          ],
+          "incubationDays": 21,
+          "latencyWindow": "14 to 42 days latent incubation inside leaf before spore explosion",
+          "environmentalTriggers": {
+            "humidity": "> 80% Relative Humidity for 48 consecutive hours",
+            "leafWetness": "> 6 continuous hours of nocturnal leaf wetness (dew or drizzle)",
+            "temp": "21\u00b0C - 25\u00b0C optimal germination bracket",
+            "shadeCondition": "> 50% dense unpruned canopy trapping micro-humidity"
+          },
+          "fieldScoutingChecklist": [
+            "Backlit examination of upper foliage against daylight",
+            "Scout lower canopy tier first (closest to soil splash)",
+            "Check valley-floor parcel sections with prolonged morning mist"
+          ],
+          "alertMessage": "CRITICAL EARLY WARNING: Chlorotic flecks detected without sporulation! Immediate pinpoint excision and copper-wash halts 95% of spore outbreaks."
+        },
+        "excisionAndRemoval": {
+          "waterProtocols": {
+            "directive": "STRICT WATER CAUTION: NEVER SPRAY WATER-JET ON SPORULATING RUST",
+            "technique": "Overhead water sprays act as dispersal vectors! Water must strictly serve as a carrier for calibrated copper or bio-fungicide sprays.",
+            "spiderMitesWaterJet": {
+              "nozzlePressure": "PROHIBITED FOR RUST: Water droplets shatter spore pustules and splash millions of urediniospores onto adjacent healthy branches.",
+              "timing": "Do NOT wash foliage with water during active rust sporulation.",
+              "purpose": "Water droplets provide the exact free moisture film required for fungal appressoria penetration.",
+              "frequency": "Convert immediately to ground drip irrigation."
+            },
+            "rustWaterCaution": {
+              "warning": "FATAL DISPERSAL HAZARD: Rain splash and overhead irrigation are the #1 vectors of coffee rust epidemics.",
+              "explanation": "Hemileia vastatrix requires 2-4 hours of liquid water film on the leaf underside to germinate and penetrate stomata.",
+              "permittedUsage": "Water must only be used to dissolve Copper Oxychloride 50 WP (2.5g/L) or Bordeaux Mixture (1%)."
+            }
+          },
+          "sanitationPruningStages": {
+            "mild": {
+              "range": "< 15% Leaf Area Affected (Stage 1: Spot Excision)",
+              "action": "Pinpoint Leaf Excision & Immediate Airtight Bagging",
+              "tool": "Bypass secateurs sterilized in 70% alcohol",
+              "steps": [
+                "Clip individual infected leaves with a 2-3 cm buffer into green healthy tissue",
+                "Deposit severed leaves DIRECTLY into a sealable polythene bag at the bush (never let leaves fall to soil bed)",
+                "Seal bag immediately to prevent air currents from carrying detached urediniospores",
+                "Disinfect secateurs in alcohol dip before touching the next bush"
+              ],
+              "disposal": "Bury in pit at least 50 cm (2 feet) deep and cover with quicklime, or incinerate in a closed burner downwind."
+            },
+            "moderate": {
+              "range": "15% - 40% Infection (Stage 2: Lateral Branch Pruning)",
+              "action": "Selective Lateral Branch Cutback, Skirt Pruning & Desuckering",
+              "tool": "Sanitized bypass pruners and curved pruning saw",
+              "steps": [
+                "Cut affected primary lateral branches 5 cm back into clean, symptom-free green wood beyond the last lesion",
+                "Perform Skirt Pruning: prune all lower branches within 35-40 cm of soil surface to eliminate rain-splash spore rebound",
+                "Desucker all vertical water shoots in tree center to open canopy to solar UV radiation and wind currents",
+                "Within 24 hours of cutting, spray entire bush with Copper Oxychloride 50 WP (50g per 20L water) to cauterize wound sites"
+              ],
+              "disposal": "Bag prunings immediately, transport out of orchard, and safely incinerate or deep-bury."
+            },
+            "severe": {
+              "range": "> 40% Infection or Dieback (Stage 3: Stumping / Rejuvenation)",
+              "action": "Stumping (Rejuvenation Pruning) & Tree Wound Cauterization",
+              "tool": "Disinfected bow saw or chainsaw, tree wound paste",
+              "steps": [
+                "Cut the main coffee trunk 30-45 cm (12-18 inches) above soil level at a sharp 45-degree angle slanting away from prevailing rains (sheds water and prevents stem rot)",
+                "Immediately paint the cut surface with thick Copper Oxychloride paste or agricultural wound sealant to prevent wood rot and stem borer beetles",
+                "Allow 2-3 vigorous new suckers to emerge; select the 2 strongest stems for subsequent crop cycle",
+                "Rake up and destroy all fallen leaf litter under the bush perimeter"
+              ],
+              "disposal": "Complete incineration of diseased limbs downwind outside coffee plantation."
+            },
+            "toolSterilization": "Dip cutting tools in 70% Isopropyl Alcohol or 1:10 household bleach solution for 30 seconds between EVERY coffee bush."
+          },
+          "internetAgronomicPractices": {
+            "source": "KALRO Coffee Research Institute & CABI Plantwise / World Coffee Research Protocols",
+            "practices": [
+              "Agroforestry Canopy Calibration: Maintain 35-45% shade (e.g. Grevillea robusta); heavy shade >60% creates a persistent dew chamber that accelerates rust by 300%.",
+              "Nutritional Cuticle Fortification: Apply foliar Potassium (K) and Calcium (Ca) to thicken epidermal cell walls, mechanically resisting fungal appressorium penetration.",
+              "Hyperparasitic Biological Control: Introduce Lecanicillium lecanii (white halo fungus) which naturally parasitizes and mummifies Hemileia vastatrix spore pustules during humid weather.",
+              "Planting Resistant Cultivars: Replace old susceptible Arabica (SL28, SL34) with certified Batian or Ruiru 11 hybrids with composite SH-gene resistance."
+            ]
+          }
+        },
+        "recommendedTreatment": [
+          "Apply copper-based fungicides (Bordeaux mixture 1%)",
+          "Prune dense branches to improve airflow"
+        ],
+        "preventionMethods": [
+          "Plant rust-resistant varieties (Ruiru 11, Batian)",
+          "Maintain proper tree spacing (2x2m)"
+        ],
+        "organicOptions": [
+          "Bordeaux mixture",
+          "Neem oil spray"
+        ],
+        "chemicalOptions": [
+          "Copper Oxychloride 50% WP",
+          "Triadimefon 25% EC"
+        ]
+      },
+      "timestamp": "2026-12-15 10:42:20",
+      "scan_date": "2026-12-15 10:42:20",
+      "location": "Kiambu County",
+      "latitude": -1.1714,
+      "longitude": 36.8356,
+      "imageQuality": "High",
+      "resolution": "1920x1080"
+    },
+    {
+      "id": "PRD-20528-506",
+      "scan_id": "PRD-20528-506",
+      "land_id": "LND-101",
+      "land_name": "Kiambu Block A4 (Lower River Valley)",
+      "farmer_id": "USR-8821",
+      "farmer_name": "Wanjiku Kamau",
+      "userId": "USR-8821",
+      "userName": "Wanjiku Kamau",
+      "userRole": "Farmer",
+      "imageId": "IMG-5026",
+      "imageUrl": "/Datasets/archive1/coffee___healthy/C10P10E1.jpg",
+      "image_path": "/Datasets/archive1/coffee___healthy/C10P10E1.jpg",
+      "diseaseClass": "Healthy",
+      "disease_detected": "Healthy",
+      "confidenceScore": 98.7,
+      "confidence_score": 98.7,
+      "probabilities": {
+        "healthy": 98.7,
+        "rust": 0.6,
+        "mites": 0.4,
+        "invalid": 0.3
+      },
+      "predictionTimeMs": 128,
+      "treatment": {
+        "id": "Healthy",
+        "name": "Healthy Coffee Plant",
+        "scientificName": "Coffea arabica / Coffea canephora",
+        "description": "Leaf surface exhibits robust chlorophyll pigmentation with intact cell walls, even cuticle thickness, and zero signs of hemileia vastatrix rust pustules or spider mite stippling.",
+        "symptoms": [
+          "Lush dark green foliage with glossy cuticle layer",
+          "Normal venation and symmetrical leaf surface",
+          "Absence of lesions, rust spores, or yellow halos"
+        ],
+        "causes": [
+          "Optimal soil moisture and nutrient balance",
+          "Proper shade canopy management"
+        ],
+        "severity": "None",
+        "earlyWarningSigns": {
+          "stage": "Stage 0 - Vigilant Maintenance",
+          "visualCues": [
+            "Glossy waxy cuticle",
+            "Intact green leaf veins",
+            "Normal stomatal aperture without stippling"
+          ],
+          "incubationDays": 0,
+          "environmentalTriggers": {
+            "humidity": "40% - 65%",
+            "leafWetness": "< 2 hours",
+            "temp": "18-23\u00b0C",
+            "shadeCondition": "35-40%"
+          },
+          "fieldScoutingChecklist": [
+            "Bi-weekly zigzag scout across 20 bushes/Ha",
+            "Check leaf undersides on 5 leaves/tier"
+          ],
+          "alertMessage": "Foliage in peak health. Maintain preventative cultural hygiene."
+        },
+        "excisionAndRemoval": {
+          "waterProtocols": {
+            "directive": "Maintain Ground Drip Irrigation & Minimize Free Canopy Wetness",
+            "technique": "Direct water at root zone via drip lines; avoid overhead sprinkler wetting of foliage.",
+            "spiderMitesWaterJet": {
+              "nozzlePressure": "N/A - Baseline",
+              "timing": "Morning root saturation",
+              "purpose": "Maintain leaf turgor",
+              "frequency": "Weekly"
+            },
+            "rustWaterCaution": {
+              "warning": "Avoid foliar wetting",
+              "explanation": "Leaf wetness > 6h triggers spore germination",
+              "permittedUsage": "Ground drip only"
+            }
+          },
+          "sanitationPruningStages": {
+            "mild": {
+              "range": "0% - 5%",
+              "action": "Desuckering",
+              "tool": "Sterilized bypass shears",
+              "steps": [
+                "Remove vertical water shoots"
+              ],
+              "disposal": "Field mulch"
+            },
+            "moderate": {
+              "range": "5% - 15%",
+              "action": "Canopy Aeration & Skirt Lifting",
+              "tool": "Pruning saw",
+              "steps": [
+                "Lift lower canopy 30cm"
+              ],
+              "disposal": "Compost"
+            },
+            "severe": {
+              "range": "N/A",
+              "action": "Standard 5-year cycle",
+              "tool": "Saw",
+              "steps": [
+                "Cycle older wood"
+              ],
+              "disposal": "Firewood"
+            },
+            "toolSterilization": "Dip tools in 70% alcohol or 1:10 bleach solution."
+          },
+          "internetAgronomicPractices": {
+            "source": "KALRO / CABI / World Coffee Research",
+            "practices": [
+              "Regulate agroforestry shade to 35-45%",
+              "Foliar zinc & boron spray",
+              "Napier grass windbreak borders"
+            ]
+          }
+        },
+        "recommendedTreatment": [
+          "Maintain scheduled organic mulch and canopy pruning",
+          "Continue regular biometric leaf surveillance every 14 days"
+        ],
+        "preventionMethods": [
+          "Foliar nutrition checks",
+          "Ensure 50-60% shade canopy"
+        ],
+        "organicOptions": [
+          "Maintain organic mulch layer"
+        ],
+        "chemicalOptions": [
+          "N/A - Plant is Healthy"
+        ]
+      },
+      "timestamp": "2026-12-15 10:42:08",
+      "scan_date": "2026-12-15 10:42:08",
+      "location": "Kiambu County",
+      "latitude": -1.1714,
+      "longitude": 36.8356,
+      "imageQuality": "High",
+      "resolution": "1920x1080"
+    },
+    {
+      "id": "PRD-20508-361",
+      "scan_id": "PRD-20508-361",
+      "land_id": "LND-101",
+      "land_name": "Kiambu Block A4 (Lower River Valley)",
+      "farmer_id": "USR-8821",
+      "farmer_name": "Wanjiku Kamau",
+      "userId": "USR-8821",
+      "userName": "Wanjiku Kamau",
+      "userRole": "Farmer",
+      "imageId": "IMG-8280",
+      "imageUrl": "/Datasets/archive1/coffee___red_spider_mite/C10P13E2.jpg",
+      "image_path": "/Datasets/archive1/coffee___red_spider_mite/C10P13E2.jpg",
+      "diseaseClass": "Spider Mites",
+      "disease_detected": "Spider Mites",
+      "confidenceScore": 93.4,
+      "confidence_score": 93.4,
+      "probabilities": {
+        "healthy": 2.4,
+        "rust": 2.8,
+        "mites": 93.4,
+        "invalid": 1.4
+      },
+      "predictionTimeMs": 128,
+      "treatment": {
+        "id": "Spider Mites",
+        "name": "Red Spider Mite Infestation",
+        "scientificName": "Oligonychus coffeae",
+        "description": "Microscopic arachnid pests that pierce leaf cells to extract sap, causing bronzing, stippling, and fine silken webbing across upper leaf surfaces.",
+        "symptoms": [
+          "Bronze or rusty-brown leaf discoloration",
+          "Yellow stippling/speckling along leaf veins",
+          "Fine silk webbing on leaf underside"
+        ],
+        "causes": [
+          "Dry, dusty conditions and hot weather",
+          "Pesticide misuse destroying natural predators"
+        ],
+        "severity": "Moderate",
+        "earlyWarningSigns": {
+          "stage": "Stage 0 - Microscopic Stippling & Foliar Luster Loss",
+          "visualCues": [
+            "Subtle pinprick yellow stippling along midrib and secondary lateral veins",
+            "Loss of natural waxy sheen/luster on upper foliage (leaves appear dull and dusty)",
+            "Microscopic silken strands spanning leaf petiole crevices visible with 10x hand lens",
+            "Active nymph clusters along lower leaf veins before broad bronzing occurs"
+          ],
+          "incubationDays": 7,
+          "latencyWindow": "5 to 9 days from egg to reproductive adult under warm weather (>26\u00b0C)",
+          "environmentalTriggers": {
+            "humidity": "< 50% Dry Ambient Relative Humidity",
+            "leafWetness": "< 1 hour wetness (prolonged drought > 10 consecutive rainless days)",
+            "temp": "> 27\u00b0C ambient temperature accelerates egg incubation by 250%",
+            "shadeCondition": "Zero or sparse canopy shade exposing leaves to intense thermal stress and dust"
+          },
+          "fieldScoutingChecklist": [
+            "Tap foliage over white paper sheet and look for moving reddish-brown specks",
+            "Inspect bushes directly bordering unpaved dirt roads (dust vectors)",
+            "Check upper canopy leaves directly exposed to full afternoon sun"
+          ],
+          "alertMessage": "EARLY WARNING: Vein stippling and micro-webbing detected! High-pressure water spraying on leaf undersides will disrupt colonies and destroy eggs without requiring chemical acaricides."
+        },
+        "excisionAndRemoval": {
+          "waterProtocols": {
+            "directive": "PRIMARY NON-CHEMICAL INTERVENTION: HIGH-PRESSURE WATER-JET WASH",
+            "technique": "Spray pressurized water streams directly at leaf undersides where colonies reside.",
+            "spiderMitesWaterJet": {
+              "nozzlePressure": "15 - 20 PSI (Pencil-stream or coarse fan nozzle)",
+              "timing": "Early morning (06:00 - 08:30) before ambient heat peaks",
+              "purpose": "Physically dislodges adult mites, shreds protective silk webs, drowns eggs, and raises boundary micro-humidity which halts mite egg viability",
+              "frequency": "Repeat every 3 to 4 days for 2 cycles to interrupt hatching eggs"
+            },
+            "rustWaterCaution": {
+              "warning": "Coordinate with Rust Status: Ensure plot does not have concurrent rust infection before widespread water blasting.",
+              "explanation": "High water impact is benign for mites but would splash rust spores if rust pustules are present.",
+              "permittedUsage": "Use targeted water-jet specifically on mite-flagged bushes."
+            }
+          },
+          "sanitationPruningStages": {
+            "mild": {
+              "range": "< 15% Leaf Area Damaged (Stage 1: Water Wash & Targeted Picking)",
+              "action": "Water-Jet Foliar Wash & Selective Plucking of Webbed Leaves",
+              "tool": "High-pressure knapsack sprayer with clean water, secateurs",
+              "steps": [
+                "Direct high-pressure clean water spray upward against undersides of affected leaves",
+                "Manually pinch off leaves with dense web mats and place into bucket of soapy water",
+                "Apply neem oil emulsion (10ml neem oil + 2ml liquid soap per liter of water) 2 hours after water spray dries"
+              ],
+              "disposal": "Submerge plucked leaves into soapy water bucket to drown mites; do not leave on ground."
+            },
+            "moderate": {
+              "range": "15% - 40% Leaf Bronzing (Stage 2: Branch Pruning & Canopy Irrigation)",
+              "action": "Selective Branch Pruning & Overhead Micro-Sprinkler Irrigation",
+              "tool": "Sterilized bypass shears, misting nozzle",
+              "steps": [
+                "Snip severely bronzed, brittle twigs back to healthy node with active sap flow",
+                "Clear dead inner twigs that harbor dormant mite overwintering colonies",
+                "Apply potassium salt of fatty acids (insecticidal soap 20g/L) or Abamectin 1.8% EC (1ml/L)",
+                "Damp down surrounding farm roads and pathways with water to suppress dust clouds"
+              ],
+              "disposal": "Burn or deep-bury brittle twigs away from coffee field."
+            },
+            "severe": {
+              "range": "> 40% Defoliation & Scorching (Stage 3: Severe Pruning & Predatory Release)",
+              "action": "Corrective Heavy Pruning & Biological Predatory Mite Inoculation",
+              "tool": "Pruning saw, shears, acaricide spray",
+              "steps": [
+                "Cut back scorched, defoliated branches into second-year wood to stimulate vigorous flush",
+                "Spray selective acaricide (Spiromesifen 22.9% SC at 0.8ml/L) ensuring total underside coverage",
+                "Introduce predatory phytoseiid mites (Phytoseiulus persimilis or Neoseiulus californicus) 14 days after acaricide application",
+                "Apply generous organic mulch and irrigate root zone to relieve tree water deficit"
+              ],
+              "disposal": "Bag and safely incinerate heavily webbed branches."
+            },
+            "toolSterilization": "Wipe secateurs with 70% alcohol between trees to avoid transferring microscopic mite eggs."
+          },
+          "internetAgronomicPractices": {
+            "source": "CABI Invasive Species Compendium / KALRO Horticultural & Coffee Research Protocols",
+            "practices": [
+              "Dust-Suppression Vegetative Windbreaks: Plant thick rows of Napier grass (Pennisetum purpureum) along farm roadsides to filter 90% of road dust that triggers mite blooms.",
+              "Roadside Water Damping: Lightly spray water on dirt access tracks during dry harvest seasons to eliminate dust plumes.",
+              "Predator Conservation: Avoid broad-spectrum synthetic pyrethroids (e.g. Cypermethrin) which kill beneficial predatory thrips, ladybird beetles (Stethorus), and phytoseiid mites.",
+              "Foliar Potassium Silicate: Spray soluble potassium silicate (2g/L) to deposit hard silica crystals in leaf epidermis, breaking mite piercing mouthparts."
+            ]
+          }
+        },
+        "recommendedTreatment": [
+          "Apply miticide/acaricide targeted for spider mites",
+          "Spray high-pressure water streams on lower canopy"
+        ],
+        "preventionMethods": [
+          "Preserve predatory phytoseiid mites",
+          "Avoid broad-spectrum synthetic insecticides"
+        ],
+        "organicOptions": [
+          "Insecticidal Soap",
+          "Neem seed extract"
+        ],
+        "chemicalOptions": [
+          "Abamectin 1.8% EC",
+          "Spirodiclofen 240 SC"
+        ]
+      },
+      "timestamp": "2026-12-15 10:41:48",
+      "scan_date": "2026-12-15 10:41:48",
+      "location": "Kiambu County",
+      "latitude": -1.1714,
+      "longitude": 36.8356,
+      "imageQuality": "High",
+      "resolution": "1920x1080"
+    },
+    {
+      "id": "PRD-20476-699",
+      "scan_id": "PRD-20476-699",
+      "land_id": "LND-101",
+      "land_name": "Kiambu Block A4 (Lower River Valley)",
+      "farmer_id": "USR-8821",
+      "farmer_name": "Wanjiku Kamau",
+      "userId": "USR-8821",
+      "userName": "Wanjiku Kamau",
+      "userRole": "Farmer",
+      "imageId": "IMG-7878",
+      "imageUrl": "data:image/webp;base64,UklGRmwVAABXRUJQVlA4IGAVAAAQVACdASqyAJYAPv1mqE8rJSOtMJqdOaAfiUAZbBYNfUHHhD9bvTPOPtsmdRtQPQPtvliXW/kvAv+0duLs1/a/EIxU7Tobj9O1O/qChLygfxXqD+Uh3sP37/x+rt/1Ot2kpKAZDeWWvEPI7J1WBz5pdtUlSIVX/wuozjfITXZGMalWs8kmyBOPZv33YgnAZ82bgbs/TQf6qmfjs6nkzUMG+L/K0Ymha9YzYUXycORT+khrgk2hm74+xODw35D5i1c9ckjEqmKz0ri8JA2iHQf3fRpg7pFVKv6TYQfvTpByNmzgpgULeh2JCz5pnpfLUm44D80hq9k9N7+P3xx2951hlPQb8IGxG7fnFY3yy24fYFRu+zlCvUB20OByOYAJzvbLMO3zKnpoSa/vjVoiCvjZerqbXCjETQC9y87k3n0ZDaTaDstnlwyl1K5B0c06YwHgilrsR2yMxDOitb1t7HVUCDW0Bkp9+G3rmC5K8bdgJNCvFWepqRd6jbAhQxMBdXeonaskp6vD1G7HrpanGX19upWAOWxdSRkkb2FBYU4xuzHcszNVCfV4YI9GFKS2VIAEndDT8dxkR+m32LkJR4Xlcn6frFfMhTAHbWiqRyKgE9fO5qaQW61xciabz8AN9r+dYWXLJstlp/ohlzEJlc1VcgYjswndrPNbyVIvjv+2ih8InLmp5DDSfLaRCD99nenYixedpazXlItCQ3v5XuoeN5jobWQUeh4btgTv/gD4AGGdEh9gQCNqnEWCMEK9kiV0d4LekNvd0+LuL1RfINOpndxgHC/ispU3kH9oNmyVeK2uvsWdbkZQDbTyhQHetkAQm9cdkeD8aj2uKkjwRQC4rHBO8qXsriojryFJv+e990J7I63bDzQcSO8b/TzU2CvKcgGt4PAKKQAA/rhRjzyBLutvTyzmanQ7YZ+ZzJz/DttHa/f+z3p73pVTM7oDYHC8hcv/zCsdb3bkyS+/fjkatRTzqOmcpZZjhJLIvAWmL4Utgva6FjeylhpoHkBI41VWTQcQzP0tyapeWg3eXgwJ+1qEKoXA951kTAijF8tLf1s0VVJU6yqzJ5hy7v5IJF9Hqt3K968TPqi/ta5jLl154t3VojmyTXxgVkKjZOJdC4sC9QO4NImeRCJ4qK/zY2tt2snuamri3eNorDYG2thtEy6Z/uixndBpkaE0Qw1o8JXSq3EeGJ0ND5Ky9ewKK705eRbw62hvYrrh1mL9M2ZD6WC3Ag7QLQE5qc+UW4IbF1GYoetBck30EfoRY133lF8HPHJZr9zZXGxBtpY81PV35ihE/HxagFKqyKa3i7BTOtQcSeAiYLFlJ5kWBl0rjvfGdMz+zl8NZf2USbLiNpfYSj3VNHRRc0ti/+5NR+N3AgezUXCdiTG/65Ptps+fo3/825aZNkUaVhwwUCC/cgqoQ0T20+jUBHe547+S9KlubrBUA4rJYP+jrA+EFshsJvjJZu/+yCZ3//TCslcK3SrN2lWiteWjprEoDn0iLXj7ZI12oI5DUO5K0nB+uf8sCqV27fbr7dO48Fi8x5EAVjvFa/8hrLzjmAnHgdsa9q2SGCzfY0i2VlVhDTdpVbeSDuuy6anX9Biv9fi8QTTeixEkDCxqVtvBf9LqGXYSRswKiHLdKaomjjyZoi8bsi6EOh+BR7VTfLoujl699Rlv1jqrgb+U7Fve0Za8v7IWtbXDxIJMY2aA+D5tO3F1U+kUdpDfrtYnj42+dmE5ugubnAAEF128Ee9FZyeQzPY/FCtLJIZNpLDVBhr7F2PX45EDrEYjhzgtCCDCXw5oOEOksTotZ8WMMmC33P+3mw5lHlB83TY4bKFa9/FxAZsR9mZhsVBD1i4AzwvUh/aNem3l8V+NDzUhrlw7zgUzMzylU3ILMd5HJIl+hhC/mt7OXh3spRCUKNVvdwMfYbCVjCpFLlE9fEL+zvHIMnj0SplR+XGwx/a5SUu3ovL5A/4pOuoS1QGLgzUBF8YM+bji23glekmHe7GOgDtgWBkD0ubDsGYy+fYcEZS+aINZ6I2gLCZQsxfKP0YjQaW6IireXKudbJFsZw7KhYu1ktqV9ibRs8ZHn2rAGpS3asJxuUAE7i+aqWd9fjxXfm8Mb3RKOCaFIQCD5BPkmLhvId8XoHebk1IMPh7qp/+zr0V/emt6nkzRns/zGdRfcZ/BeZevU88E9cQHDQzWI8Wj/1zPWkWIkgNy/G4Tf3QLthctcnVP4tnMX84z/UasuLg5P5zGqx0/WnOGfGniC8dLY3hCqcblBoLWVuMTFQh2BGDkEZqJ0gzsdggP96O6gu+IhGdwexIURcP3bpf6tfKj3HHbfdLijHkAgZA9JSlMsGAKiCRKAqsBhK4kqPBUhTTifMR8BqyBGuddNk09jxLQOCdnFVTsHjXcXY+8eoXbPs99vMs5uTjDQXh3wtbK4UVdPyrnJlVOIxGKX9YK1jJniEIdI4aYKXEmok1BXgtyZjmjZf8iwPvsOID/i48BzvIXwbsXoSj2g/pR7E6X1FqMvI8NP6fYoIZDy8Iv7qa7rt49DHdsr1Dyltf459CAobA7quQE5z7qgz/DDx8JgJDwLXdDvLVOfY4WdS0ykVHH5uME23w8tepZvr3xaMjP6qog/Kh9n1pPLrBI0WGormID2u6ldNW6MHLq/0JoU+oYKjgMPZTgGATXso3p3Pr/om3aZzvRjcPCN48ln/cejDH9Sp54TLFCmLemQGRrZ+tDS4lUqB4PMg0eflcu3142jblAOarItKlzWSMuuiXRllnyt0vKYh2qEL/FxWv/SYXnwfQDDqOzsCjjzEA4z0bSbYCHU9AogG4QHINwQY/WgynThHSrKKBcroHNDT4xwijm8uUjBBuQTa2TSza08jvf+y6/HSARKM/Nc9KPvlrIB5jNdm/fz+O+fFCy1wawLVL1HJHCPgg+RUhKiGMwWYMb5MwqdEkJuyxyxrQN/MG1TJj6aGNfqx+IkQo3s9cVj86wgwcKk1clP+hGKwgdAIHcj3SO0rxXa+lG4tolmUo9imh71x2ky8Hmk1tjz1IVyg3Hxc1BEhJoarna8NrFHil8tXUhz3aHp4uiHzL+IrkPoM6nd8sMZvybybqhRrUavWkYfiv2Ezu3js9/xykvaiiE5zJYWaDaNT87h0XpV+d5hKCCkOPHz8/8Y8gUbl6YHGdcWOJbTHEa2VoMIYlbHfPoQRRHH8eYrQj0wPM+A9g+mB78sx9g2MwxAg4JD8940/+2Dk9iSLBvTlBHP2vjzNVF9UNuViu8bKyO/QVxSEDd8IjvqYJaXeLLV4CNPBsq+YLWPqWy0vZ70GOA8/QZKhPwD1OuXFFGb+nYUcSdjyq+d9Sbu/HMl9oMp3+g4msawKEHn+967iF5oj7dJsPatw5ya73B5bUSnIi679fPomdNNVXixVBppiFQCEv+bH2S+VO5h+xl/1xrljWOS2B4MSoh6cDpzrbrLwkb1d2MTjm4gFUtM9jRaXGUmFvIsSY4DSXYZD/ppmrk8v5ofakpA0CVVVzE8JTzXEz4cLQJFkluV0ftSXegHtjZY2hgjsugtWFiLAbs/CoVjqKEPLompqlRMEHYmXa69EFQMarz9SDZWUUfgRYFYsjc1NdQE9yNAJYTZjnATBpPCkJDUFaxIq/y2YzstQrJHQ1NG76eigcdmh+V9kFQitXT59eQiq0I6jR+LAQDc/EBj7NRGriQx5TK0syeRVcv+9TeCKRXUlYodMXohwg9Gr+/jr4TctQPEj41+Gx1T1VBMcwhAcZUgsZFjxpTb5B3j7KHgZrV2iLPGF+I/xUGl4E6L5l7EwTODo0PiMkkg7qZ0Uo87e+nUWuo/ODywj554lU9TT10LrS/SurKLugvC+qS2ZsoMd6Adte5t1EKDzmBTDmKR2MX46GA9t3tufAo6RyY9qnBdMcWQZXL9WJ10SMOqoqWxIL0BN02LPT0OATBnu3THjrT7JF4pxKdaWjKBAMEmoKMoCMzVyVPAYaNRRdavLrNGNX93+TrQkKGZV44uNtdCDVl4aroJUgW2gX1lGOUaPFAq1kfuETJoQ38ueqsniTRF/DkSOy5UgH361W3mT0a/24/nnsf/fveAaAMEOgIEpsA8dwHl7OEXseXKbPFVO0YBOAnCXiXhB2gmpPnqfl4w3vk/jHY9Bz1lrDoOCj8gTgG8+a7v2hEH82Hn525dyquk3snclR8GzYn1dN5rmnOvlpZeaat7KrmjcahCiqLd/e+20qrI908I9hKgscR8Y7G+Nf+GURkz6RrkNLIln07rYceHO6qNzcA+FAQWcCSCRgXQm6Z10pO+yAODOKL62o3fsm8b2qfCJ7LFoRHofnH+Btvq3HMSwnIfXXq83N9eTJTIHukmwf3ijym+7biy4uO8dNvx8JERdKJXF/v7CF4jSc6hnmTIJbTALBY89l67HvSYdbKuax0PoGjG4ZQepbtkyRH6n595RL2wSlLuyC9aS/aXJt212+5FhFPy+CrDcLs7/djKMfQQ7cSX0Yd8BK3hJXbmH61E49uln3jN+uqT69Mi6HvmcjI9i2JnsnLEAQ1RPCQqdDg998FazFmySg5nL778u2MPrC5+KhVsVYeSEcw8kFJ1fHYyO85/Mt4+dFnBG27fR+6W0uxohx5u5YfvfQyHj0z22S84lvCrHbAnfSSYnuySnmNWPBNOyafKPM+LaoytzoYrrjA600ZkFd3UtEKELuX3KWQhVKj06erUgk9xsUh5m/Lk5PF9V/+dJOkhL31fA/c5qh2S1XIbfaICy13RrEoADSIAIImgm/Ci1mb99N9IeU0CTv1FYc2suHKltFFJb3wZuMLYcEpyWw+aKdYHljAyUHKLf1SaynBwGP/n/skcjp2bNoh4mUFndOGUdtlDhExa03GvrerrmJBjS3f1xEi7m41AKYbrCJE8jL24xW4Bboj+4IHFFvtACHVW77Bcmv2u5uhTiv6pqys+BgCjmVtI59BKzFDxQJsqlxtxuDV4bClEjVdnyq5ublgrD7oEBaKwRFUu5dAtVCNsr0fE4wSXEWxL82WjhkvNMBS9PYclaaU8cYeGD9rT2zPV5KU34s24IU3FndfsGfWqL/ZKVmsewtXWEqi3xuxAkGt7QQ8IR+8+SpGgr6K27nGijMbtMV4TySnfUJ7cjXuP9a4XfqEdSf1UQQydXICAy56HBOyhWZyGP7zOf/wOH6gVd22J5E7l7q85hkJh3+OkhAvUdA03dLYm4yYMygutgxq7iDcxC4vuCktOQu4FmjV7OmO4ji8HZIsEnAZRSW9N5TLdto0NWC89rOuBGhiTVloUoh2GnErBLHPbc73IWjgfmNDG7i/1OlIWl6HwKjNGUMR4dLmh+1o1to9pXTrxiMmZissdtMT2PNhKOlz0FV4L2zJd32OwgztwipaEppLN+YTXsbdrdphIV0eYFs20SVrBn8T4+Zr/lat38dRvVMFefhl+OhrYsQvHBAWPaCqe/XKQnsaUmiMDsj3EVeSJMQxBb3eodcnIgFUY0AauqRdqQBH0wX5J4e2EWKNBpeuGZMANzhbWARVMnuqzrQEVwPF0QBTpAlYSfRRyClyHkL59GZyPZJS7oNnwe+1ioNFJOHOSyS6mJnEwVUT0h88DPJAp32a4+2ACRvLWj4IImhMKbDIrbHNoUT7LkFsfE3+EiKm/2u5gBPd23jRp9Yt9qUI4ra6ImlcoYjTUAR0hnblaZZPXnEiwZJUkLaQ9epF5WmIta+n8NyZnzuesDlbbMcMWH+6KIh9U6nDaTkceFKtvhsCuaO/Q+igLyLElSceVqLEEcPBeh/6QiYKUE/4IfF90Rdl1G3vBhKfk/4JAExsuOGyMKebbJK5m+73KCUunA/B9WBrmOgIoe9rQJ973IGhX7T+4Yd+VaM4A7Q258Cf+dfymIvdflz2j2fvNDhC01cyLOkh65jfLarqKYvIK8qeGbde/ttEStAvQU63WSWoRfFOq2J0DBvDtPVJYrhjBU1v2N1GqsH4QU6yBsWIzAGtI8NKe62L8LDDVtiofe07iGd701m1u0SQrIQ6/1Of9yy+W922p/qvo0E9i3pGeB1mujoHrnj9RbKl43fTt7MNT8hllzDKfu2Q2GAxCfQcXHj1H9c/rZrlws6bEkp/0YWpwFh/9JFOH2GSL/f1bXG09ayUmTIK8gNFPRP5H9W7xAOge6QTf8+U4pZGoHlF3rn+wrNcV2r7ebG6lu3lq1S+eBOcm22q350tQZAWN0Zpfy4YFSOZgTKBdVQUmHxfhQ+a+NdJB5x3JWEE1yw+phiCbnvSq7w9dypMaUqLRr/12qYhxoNM/TGdFOyq/0yftMYs+WHUVeoTtnIhatVP+iY49Ug4QzzqzZy9dvmwB0mWgRfCX9qx4dX+cLx0nClwizSONGA/yZObgCFK+faIgbyGU/mLr8ht2OPViQtdFR+pRy8fOxKtwIIGHakYo4mA1qlgX+ynS5aZL9Il8gNaDmJsr7z6BggRDrL7QszoRY8WqpAKxrSakQSWDqOYpRofcCpeyLmLA0WUV/Ogs/t2HzaAtIGCgszma1+Bbdhfl7Hkkt85ROhF1bCYPrRbU9Wky4Efpb+IVlxMnle+Og21EyFGc+S9DqYwW73dw10XXkqwLmztVzJK+294qDMf8uwW+Am6qrTMYTUfOE6riDTPPB2pn32xYQ/nVB3kEQpdN9n6tWbHtZawT/hR91trdKZw+NDgpsfhQ5WHp4iSPEot4tNUAe2ckDKNzf/k7i45bxhAkPoXT6Svqb7+jlv8krfV8ydd/2gv17LkjOipaqOHQOTagHdyNE0lj4QR3koQz/7umUIhAqC34EwjSanZTV6et0dk37UE/NjTbM/bHZ832xOECEu3P2h0bzCSzXXiaVpsZSIrWmF5RE3CloHSR5hMWzHLLudppN1h+V7g2QSYriE3RgkRgvpzvLhOAGb7+l2Mo2GXMpwCWc3gGAwz7fF42BGkSRH7yhrBQn639z88qO7tRIO0i4MDOV//zR5VOpIrdlmRwF4hfJMz3oJG8sJzluMk0NW9rxu7565Uxuafz/5FqBdtzNF6ZZ4ROtzQmn0GL4o8OMCf1RrJ1WJBJjDVPFFxoms14A0RUjMEWgYfakMsyU5Es2iCNSs2Iwxo8Ehr9nVawjn3S3R88MC3sGbOb9AY2KjLxcQa20ZroPR9Azvj5K2+u8UyfSsXtFavIBJaLDF/UNuhvMZ73A7G1+vP4FRCVFC7hx9woopd0zhpWFptSC9XpaEQWvROtvDHJz2vQrS54YpfgRezk8i/1h6IAAA=",
+      "image_path": "data:image/webp;base64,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",
+      "diseaseClass": "Coffee Leaf Rust",
+      "disease_detected": "Coffee Leaf Rust",
+      "confidenceScore": 92.0,
+      "confidence_score": 92.0,
+      "probabilities": {
+        "healthy": 1.6,
+        "rust": 92.0,
+        "mites": 5.6,
+        "invalid": 0.8
+      },
+      "predictionTimeMs": 128,
+      "treatment": {
+        "id": "Coffee Leaf Rust",
+        "name": "Coffee Leaf Rust",
+        "scientificName": "Hemileia vastatrix",
+        "description": "A devastating fungal pathogen causing powdery orange-yellow spots on the underside of coffee leaves, leading to premature defoliation and yield reduction.",
+        "symptoms": [
+          "Powdery orange spots on lower leaf surface",
+          "Yellow chlorotic halos on upper leaf surface",
+          "Early leaf drop"
+        ],
+        "causes": [
+          "High humidity (>80%) and warm temperatures (15-28\u00b0C)",
+          "Wind and splash dispersion of urediniospores"
+        ],
+        "severity": "High",
+        "earlyWarningSigns": {
+          "stage": "Stage 0 - Incipient Pre-Sporulation (Chlorotic Fleck Stage)",
+          "visualCues": [
+            "Translucent pale yellow chlorotic pinhead flecks (1-3mm) on upper leaf surface",
+            "Absence of powdery orange pustules on underside (spores incubating in mesophyll)",
+            "Faint translucent circular halos visible against sunlight"
+          ],
+          "incubationDays": 21,
+          "latencyWindow": "14 to 42 days latent incubation inside leaf before spore explosion",
+          "environmentalTriggers": {
+            "humidity": "> 80% Relative Humidity for 48 consecutive hours",
+            "leafWetness": "> 6 continuous hours of nocturnal leaf wetness (dew or drizzle)",
+            "temp": "21\u00b0C - 25\u00b0C optimal germination bracket",
+            "shadeCondition": "> 50% dense unpruned canopy trapping micro-humidity"
+          },
+          "fieldScoutingChecklist": [
+            "Backlit examination of upper foliage against daylight",
+            "Scout lower canopy tier first (closest to soil splash)",
+            "Check valley-floor parcel sections with prolonged morning mist"
+          ],
+          "alertMessage": "CRITICAL EARLY WARNING: Chlorotic flecks detected without sporulation! Immediate pinpoint excision and copper-wash halts 95% of spore outbreaks."
+        },
+        "excisionAndRemoval": {
+          "waterProtocols": {
+            "directive": "STRICT WATER CAUTION: NEVER SPRAY WATER-JET ON SPORULATING RUST",
+            "technique": "Overhead water sprays act as dispersal vectors! Water must strictly serve as a carrier for calibrated copper or bio-fungicide sprays.",
+            "spiderMitesWaterJet": {
+              "nozzlePressure": "PROHIBITED FOR RUST: Water droplets shatter spore pustules and splash millions of urediniospores onto adjacent healthy branches.",
+              "timing": "Do NOT wash foliage with water during active rust sporulation.",
+              "purpose": "Water droplets provide the exact free moisture film required for fungal appressoria penetration.",
+              "frequency": "Convert immediately to ground drip irrigation."
+            },
+            "rustWaterCaution": {
+              "warning": "FATAL DISPERSAL HAZARD: Rain splash and overhead irrigation are the #1 vectors of coffee rust epidemics.",
+              "explanation": "Hemileia vastatrix requires 2-4 hours of liquid water film on the leaf underside to germinate and penetrate stomata.",
+              "permittedUsage": "Water must only be used to dissolve Copper Oxychloride 50 WP (2.5g/L) or Bordeaux Mixture (1%)."
+            }
+          },
+          "sanitationPruningStages": {
+            "mild": {
+              "range": "< 15% Leaf Area Affected (Stage 1: Spot Excision)",
+              "action": "Pinpoint Leaf Excision & Immediate Airtight Bagging",
+              "tool": "Bypass secateurs sterilized in 70% alcohol",
+              "steps": [
+                "Clip individual infected leaves with a 2-3 cm buffer into green healthy tissue",
+                "Deposit severed leaves DIRECTLY into a sealable polythene bag at the bush (never let leaves fall to soil bed)",
+                "Seal bag immediately to prevent air currents from carrying detached urediniospores",
+                "Disinfect secateurs in alcohol dip before touching the next bush"
+              ],
+              "disposal": "Bury in pit at least 50 cm (2 feet) deep and cover with quicklime, or incinerate in a closed burner downwind."
+            },
+            "moderate": {
+              "range": "15% - 40% Infection (Stage 2: Lateral Branch Pruning)",
+              "action": "Selective Lateral Branch Cutback, Skirt Pruning & Desuckering",
+              "tool": "Sanitized bypass pruners and curved pruning saw",
+              "steps": [
+                "Cut affected primary lateral branches 5 cm back into clean, symptom-free green wood beyond the last lesion",
+                "Perform Skirt Pruning: prune all lower branches within 35-40 cm of soil surface to eliminate rain-splash spore rebound",
+                "Desucker all vertical water shoots in tree center to open canopy to solar UV radiation and wind currents",
+                "Within 24 hours of cutting, spray entire bush with Copper Oxychloride 50 WP (50g per 20L water) to cauterize wound sites"
+              ],
+              "disposal": "Bag prunings immediately, transport out of orchard, and safely incinerate or deep-bury."
+            },
+            "severe": {
+              "range": "> 40% Infection or Dieback (Stage 3: Stumping / Rejuvenation)",
+              "action": "Stumping (Rejuvenation Pruning) & Tree Wound Cauterization",
+              "tool": "Disinfected bow saw or chainsaw, tree wound paste",
+              "steps": [
+                "Cut the main coffee trunk 30-45 cm (12-18 inches) above soil level at a sharp 45-degree angle slanting away from prevailing rains (sheds water and prevents stem rot)",
+                "Immediately paint the cut surface with thick Copper Oxychloride paste or agricultural wound sealant to prevent wood rot and stem borer beetles",
+                "Allow 2-3 vigorous new suckers to emerge; select the 2 strongest stems for subsequent crop cycle",
+                "Rake up and destroy all fallen leaf litter under the bush perimeter"
+              ],
+              "disposal": "Complete incineration of diseased limbs downwind outside coffee plantation."
+            },
+            "toolSterilization": "Dip cutting tools in 70% Isopropyl Alcohol or 1:10 household bleach solution for 30 seconds between EVERY coffee bush."
+          },
+          "internetAgronomicPractices": {
+            "source": "KALRO Coffee Research Institute & CABI Plantwise / World Coffee Research Protocols",
+            "practices": [
+              "Agroforestry Canopy Calibration: Maintain 35-45% shade (e.g. Grevillea robusta); heavy shade >60% creates a persistent dew chamber that accelerates rust by 300%.",
+              "Nutritional Cuticle Fortification: Apply foliar Potassium (K) and Calcium (Ca) to thicken epidermal cell walls, mechanically resisting fungal appressorium penetration.",
+              "Hyperparasitic Biological Control: Introduce Lecanicillium lecanii (white halo fungus) which naturally parasitizes and mummifies Hemileia vastatrix spore pustules during humid weather.",
+              "Planting Resistant Cultivars: Replace old susceptible Arabica (SL28, SL34) with certified Batian or Ruiru 11 hybrids with composite SH-gene resistance."
+            ]
+          }
+        },
+        "recommendedTreatment": [
+          "Apply copper-based fungicides (Bordeaux mixture 1%)",
+          "Prune dense branches to improve airflow"
+        ],
+        "preventionMethods": [
+          "Plant rust-resistant varieties (Ruiru 11, Batian)",
+          "Maintain proper tree spacing (2x2m)"
+        ],
+        "organicOptions": [
+          "Bordeaux mixture",
+          "Neem oil spray"
+        ],
+        "chemicalOptions": [
+          "Copper Oxychloride 50% WP",
+          "Triadimefon 25% EC"
+        ]
+      },
+      "timestamp": "2026-12-15 10:41:16",
+      "scan_date": "2026-12-15 10:41:16",
+      "location": "Kiambu County",
+      "latitude": -1.1714,
+      "longitude": 36.8356,
+      "imageQuality": "High",
+      "resolution": "1920x1080"
+    },
+    {
+      "id": "PRD-32430",
+      "scan_id": "PRD-32430",
+      "land_id": "LND-101",
+      "land_name": "Kiambu Block A4 (Lower River Valley)",
+      "farmer_id": "USR-8821",
+      "farmer_name": "Wanjiku Kamau",
+      "userId": "USR-8821",
+      "userName": "Wanjiku Kamau",
+      "userRole": "Farmer",
+      "imageId": "IMG-6474",
+      "imageUrl": "/Datasets/archive1/coffee___rust/coffee_rust_3.jpg",
+      "image_path": "/Datasets/archive1/coffee___rust/coffee_rust_3.jpg",
+      "diseaseClass": "Coffee Leaf Rust",
+      "disease_detected": "Coffee Leaf Rust",
+      "confidenceScore": 97.8,
+      "confidence_score": 97.8,
+      "probabilities": {
+        "healthy": 1,
+        "rust": 97.8,
+        "mites": 0.8,
+        "unknown": 0.4
+      },
+      "predictionTimeMs": 115,
+      "treatment": {
+        "id": "Coffee Leaf Rust",
+        "name": "Coffee Leaf Rust",
+        "scientificName": "Hemileia vastatrix",
+        "severity": "High",
+        "recommendedTreatment": [
+          "Apply Copper Oxychloride 50 WP (2.5g/L)",
+          "Systemic Triazole fungicide spray"
+        ],
+        "preventionMethods": [
+          "Plant resistant varieties (Ruiru 11, Batian)",
+          "Prune dense canopy branches for airflow"
+        ]
+      },
+      "timestamp": "2026-11-25 07:26:53",
+      "scan_date": "2026-11-25 07:26:53",
+      "location": "Kiambu Block A4 (Lower River Valley)",
+      "latitude": -1.1714,
+      "longitude": 36.8356,
+      "imageQuality": "High",
+      "resolution": "1920x1080",
+      "engine": "Python 3.10 AI Pathological Inference Engine"
+    },
+    {
+      "id": "PRD-34032",
+      "scan_id": "PRD-34032",
+      "land_id": "LND-101",
+      "land_name": "Kiambu Block A4 (Lower River Valley)",
+      "farmer_id": "USR-8821",
+      "farmer_name": "Wanjiku Kamau",
+      "userId": "USR-8821",
+      "userName": "Wanjiku Kamau",
+      "userRole": "Farmer",
+      "imageId": "img-001",
+      "imageUrl": "/Datasets/archive1/Coffee_Leaf_Rust/rust_specimen_1.jpg",
+      "image_path": "/Datasets/archive1/Coffee_Leaf_Rust/rust_specimen_1.jpg",
+      "diseaseClass": "Coffee Leaf Rust",
+      "disease_detected": "Coffee Leaf Rust",
+      "confidenceScore": 96.8,
+      "confidence_score": 96.8,
+      "probabilities": {
+        "Coffee Leaf Rust": 96.8,
+        "Healthy": 2.1,
+        "Spider Mites": 1.1
+      },
+      "predictionTimeMs": 142,
+      "treatment": {
+        "recommendedTreatment": [
+          "Prune infected leaves",
+          "Spray Copper Oxychloride 50 WP (500g/200L)"
+        ],
+        "summary": "Prune infected leaves. Spray Copper Oxychloride 50 WP (500g/200L).",
+        "severity": "High",
+        "fungicideApplication": "Copper Oxychloride 50 WP at 500g per 200L water tank.",
+        "culturalPractices": "Increase canopy airflow through suckering and weed management."
+      },
+      "timestamp": "2026-08-04 11:04:29",
+      "scan_date": "2026-08-04 11:04:29",
+      "location": "Kiambu Block A4 (Lower River Valley)",
+      "latitude": -1.1714,
+      "longitude": 36.8356,
+      "imageQuality": "Good",
+      "resolution": "1920x1080"
+    },
+    {
+      "id": "PRD-21544",
+      "scan_id": "PRD-21544",
+      "land_id": "LND-103",
+      "land_name": "Kiambu North Highlands Plot 7",
+      "farmer_id": "USR-8821",
+      "farmer_name": "Wanjiku Kamau",
+      "userId": "USR-8821",
+      "userName": "Wanjiku Kamau",
+      "userRole": "Farmer",
+      "imageId": "img-002",
+      "imageUrl": "/Datasets/archive1/Spider_Mites/mite_specimen_1.jpg",
+      "image_path": "/Datasets/archive1/Spider_Mites/mite_specimen_1.jpg",
+      "diseaseClass": "Spider Mites",
+      "disease_detected": "Spider Mites",
+      "confidenceScore": 84.2,
+      "confidence_score": 84.2,
+      "probabilities": {
+        "Spider Mites": 84.2,
+        "Healthy": 10.5,
+        "Coffee Leaf Rust": 5.3
+      },
+      "predictionTimeMs": 168,
+      "treatment": {
+        "recommendedTreatment": [
+          "Apply Neem Oil emulsion (10ml/L)",
+          "Use Abamectin 1.8% EC"
+        ],
+        "summary": "Apply Neem Oil emulsion (10ml/L). Use Abamectin 1.8% EC if pest threshold > 20 per leaf.",
+        "severity": "Medium"
+      },
+      "timestamp": "2026-08-04 11:00:30",
+      "scan_date": "2026-08-04 11:00:30",
+      "location": "Kiambu North Highlands Plot 7",
+      "latitude": -1.155,
+      "longitude": 36.829,
+      "imageQuality": "Good",
+      "resolution": "1920x1080"
+    },
+    {
+      "id": "PRD-9902",
+      "scan_id": "PRD-9902",
+      "land_id": "LND-102",
+      "land_name": "Kiambu Block C2 (East Ridge)",
+      "farmer_id": "USR-8821",
+      "farmer_name": "Wanjiku Kamau",
+      "userId": "USR-8821",
+      "userName": "Wanjiku Kamau",
+      "userRole": "Farmer",
+      "imageId": "img-003",
+      "imageUrl": "/Datasets/archive1/Healthy_Leaves/healthy_specimen_1.jpg",
+      "image_path": "/Datasets/archive1/Healthy_Leaves/healthy_specimen_1.jpg",
+      "diseaseClass": "Healthy",
+      "disease_detected": "Healthy",
+      "confidenceScore": 99.1,
+      "confidence_score": 99.1,
+      "probabilities": {
+        "Healthy": 99.1,
+        "Coffee Leaf Rust": 0.5,
+        "Spider Mites": 0.4
+      },
+      "predictionTimeMs": 120,
+      "treatment": {
+        "recommendedTreatment": [
+          "Maintain balanced N-P-K fertilizer and routine canopy scouting"
+        ],
+        "summary": "Healthy foliage. Maintain balanced nutrition.",
+        "severity": "None"
+      },
+      "timestamp": "2026-07-30 09:15:42",
+      "scan_date": "2026-07-30 09:15:42",
+      "location": "Kiambu Block C2 (East Ridge)",
+      "latitude": -1.162,
+      "longitude": 36.848,
+      "imageQuality": "High",
+      "resolution": "1920x1080"
+    },
+    {
+      "id": "PRD-9904",
+      "scan_id": "PRD-9904",
+      "land_id": "LND-302",
+      "land_name": "Nyeri Highland Terrace Block B",
+      "farmer_id": "USR-103",
+      "farmer_name": "Grace Muthoni",
+      "userId": "USR-103",
+      "userName": "Grace Muthoni",
+      "userRole": "Farmer",
+      "imageId": "img-004",
+      "imageUrl": "/Datasets/archive2/Coffee_Leaf_Rust/arc2_rust_1.jpg",
+      "image_path": "/Datasets/archive2/Coffee_Leaf_Rust/arc2_rust_1.jpg",
+      "diseaseClass": "Coffee Leaf Rust",
+      "disease_detected": "Coffee Leaf Rust",
+      "confidenceScore": 97.2,
+      "confidence_score": 97.2,
+      "probabilities": {
+        "Coffee Leaf Rust": 97.2,
+        "Healthy": 1.8,
+        "Spider Mites": 1
+      },
+      "predictionTimeMs": 135,
+      "treatment": {
+        "recommendedTreatment": [
+          "Apply Systemic Triazole Fungicide",
+          "Isolate infected bush block"
+        ],
+        "summary": "Apply Systemic Triazole Fungicide. High spore incidence.",
+        "severity": "High"
+      },
+      "timestamp": "2026-08-03 10:15:00",
+      "scan_date": "2026-08-03 10:15:00",
+      "location": "Nyeri Highland Terrace Block B",
+      "latitude": -0.412,
+      "longitude": 36.955,
+      "imageQuality": "High",
+      "resolution": "1920x1080"
+    },
+    {
+      "id": "PRD-9905",
+      "scan_id": "PRD-9905",
+      "land_id": "LND-201",
+      "land_name": "Rift Valley Highlands Plot 1",
+      "farmer_id": "USR-102",
+      "farmer_name": "Peter Kiprono",
+      "userId": "USR-102",
+      "userName": "Peter Kiprono",
+      "userRole": "Farmer",
+      "imageId": "img-005",
+      "imageUrl": "/Datasets/archive2/Spider_Mites/arc2_mite_1.jpg",
+      "image_path": "/Datasets/archive2/Spider_Mites/arc2_mite_1.jpg",
+      "diseaseClass": "Spider Mites",
+      "disease_detected": "Spider Mites",
+      "confidenceScore": 94.5,
+      "confidence_score": 94.5,
+      "probabilities": {
+        "Spider Mites": 94.5,
+        "Healthy": 3.5,
+        "Coffee Leaf Rust": 2
+      },
+      "predictionTimeMs": 148,
+      "treatment": {
+        "recommendedTreatment": [
+          "Spray sulfur dust emulsion",
+          "Introduce predatory phytoseiid mites"
+        ],
+        "summary": "Spray sulfur dust emulsion. Spider mite infestation active.",
+        "severity": "High"
+      },
+      "timestamp": "2026-08-02 15:40:00",
+      "scan_date": "2026-08-02 15:40:00",
+      "location": "Rift Valley Highlands Plot 1",
+      "latitude": -0.3689,
+      "longitude": 35.2863,
+      "imageQuality": "Good",
+      "resolution": "1920x1080"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "ALT-501",
+      "alert_id": "ALT-501",
+      "origin_scan_id": "PRD-34032",
+      "origin_land_id": "LND-101",
+      "origin_land_name": "Kiambu Block A4 (Lower River Valley)",
+      "target_farmer_id": "USR-104",
+      "target_farmer_name": "Samuel Mwangi",
+      "target_land_id": "LND-401",
+      "target_land_name": "Chania Valley Coffee Parcel 3",
+      "disease_detected": "Coffee Leaf Rust",
+      "severity": "High",
+      "distance_km": 0.8,
+      "radius_km": 5,
+      "alert_type": "proximity_alert",
+      "message": "Coffee Leaf Rust has been detected near your registered land Chania Valley Coffee Parcel 3 (0.8 km away). Please inspect your coffee plants and perform a disease scan.",
+      "status": "unread",
+      "created_at": "2026-08-04 11:05:00"
+    },
+    {
+      "id": "ALT-502",
+      "alert_id": "ALT-502",
+      "origin_scan_id": "PRD-34032",
+      "origin_land_id": "LND-101",
+      "origin_land_name": "Kiambu Block A4 (Lower River Valley)",
+      "target_farmer_id": "USR-8821",
+      "target_farmer_name": "Wanjiku Kamau",
+      "target_land_id": "LND-102",
+      "target_land_name": "Kiambu Block C2 (East Ridge)",
+      "disease_detected": "Coffee Leaf Rust",
+      "severity": "High",
+      "distance_km": 1.7,
+      "radius_km": 5,
+      "alert_type": "proximity_alert",
+      "message": "Coffee Leaf Rust has been detected near your registered land Kiambu Block C2 (East Ridge) (1.7 km away). Please inspect your coffee plants and perform a disease scan.",
+      "status": "unread",
+      "created_at": "2026-08-04 11:05:00"
+    },
+    {
+      "id": "ALT-503",
+      "alert_id": "ALT-503",
+      "origin_scan_id": "PRD-9904",
+      "origin_land_id": "LND-302",
+      "origin_land_name": "Nyeri Highland Terrace Block B",
+      "target_farmer_id": "USR-103",
+      "target_farmer_name": "Grace Muthoni",
+      "target_land_id": "LND-301",
+      "target_land_name": "Nyeri Hillside Sector 1",
+      "disease_detected": "Coffee Leaf Rust",
+      "severity": "Critical",
+      "distance_km": 1.2,
+      "radius_km": 5,
+      "alert_type": "scan_reminder",
+      "message": "\u26a0\ufe0f Outbreak Reminder: Multiple Coffee Leaf Rust detections reported within 2.0 km of Nyeri Hillside Sector 1. Please perform an immediate preventative scan and fungicide check.",
+      "status": "unread",
+      "created_at": "2026-08-03 10:20:00"
+    }
+  ],
+  "dataset_items": [
+    {
+      "id": "DS-001",
+      "title": "Healthy Arabica Upper Canopy Specimen #1",
+      "actualClass": "Healthy",
+      "diseaseClass": "Healthy",
+      "location": "Kiambu County",
+      "source": "Dataset Archive 1",
+      "uploadDate": "2026-05-12",
+      "quality": "High Definition 300DPI",
+      "resolution": "1920x1080",
+      "fileSize": "2.8 MB",
+      "farmerName": "KALRO Research Repository",
+      "imageUrl": "/Datasets/archive1/Healthy_Leaves/healthy_specimen_1.jpg"
+    },
+    {
+      "id": "DS-002",
+      "title": "Hemileia Vastatrix Rust Lesion Specimen #1",
+      "actualClass": "Coffee Leaf Rust",
+      "diseaseClass": "Coffee Leaf Rust",
+      "location": "Nyeri County",
+      "source": "Dataset Archive 1",
+      "uploadDate": "2026-05-14",
+      "quality": "High Definition 300DPI",
+      "resolution": "1920x1080",
+      "fileSize": "3.1 MB",
+      "farmerName": "KALRO Research Repository",
+      "imageUrl": "/Datasets/archive1/Coffee_Leaf_Rust/rust_specimen_1.jpg"
+    },
+    {
+      "id": "DS-003",
+      "title": "Red Spider Mite Bronzing Foliage Specimen #1",
+      "actualClass": "Spider Mites",
+      "diseaseClass": "Spider Mites",
+      "location": "Kericho County",
+      "source": "Dataset Archive 1",
+      "uploadDate": "2026-06-01",
+      "quality": "Standard Macro RGB",
+      "resolution": "1920x1080",
+      "fileSize": "2.4 MB",
+      "farmerName": "Entomology Department",
+      "imageUrl": "/Datasets/archive1/Spider_Mites/mite_specimen_1.jpg"
+    },
+    {
+      "id": "DS-004",
+      "title": "Coffee Leaf Rust Spore Cluster Specimen #2",
+      "actualClass": "Coffee Leaf Rust",
+      "diseaseClass": "Coffee Leaf Rust",
+      "location": "Kirinyaga County",
+      "source": "Dataset Archive 2",
+      "uploadDate": "2026-06-18",
+      "quality": "High Definition 300DPI",
+      "resolution": "1920x1080",
+      "fileSize": "2.9 MB",
+      "farmerName": "CRI Field Station",
+      "imageUrl": "/Datasets/archive2/Coffee_Leaf_Rust/arc2_rust_1.jpg"
+    },
+    {
+      "id": "DS-005",
+      "title": "Red Spider Mite Webbing Specimen #2",
+      "actualClass": "Spider Mites",
+      "diseaseClass": "Spider Mites",
+      "location": "Kericho County",
+      "source": "Dataset Archive 2",
+      "uploadDate": "2026-06-20",
+      "quality": "Standard Macro RGB",
+      "resolution": "1920x1080",
+      "fileSize": "2.6 MB",
+      "farmerName": "Entomology Department",
+      "imageUrl": "/Datasets/archive2/Spider_Mites/arc2_mite_1.jpg"
+    },
+    {
+      "id": "DS-006",
+      "title": "Healthy Arabica Specimen #2",
+      "actualClass": "Healthy",
+      "diseaseClass": "Healthy",
+      "location": "Murang'a County",
+      "source": "Dataset Archive 2",
+      "uploadDate": "2026-06-25",
+      "quality": "High Definition 300DPI",
+      "resolution": "1920x1080",
+      "fileSize": "2.7 MB",
+      "farmerName": "KALRO Research Repository",
+      "imageUrl": "/Datasets/archive2/Healthy_Leaves/arc2_healthy_1.jpg"
+    }
+  ],
+  "advisories": [
+    {
+      "id": "ADV-01",
+      "title": "Leaf Rust Warning for Kiambu County",
+      "county": "Kiambu County",
+      "severity": "High",
+      "message": "High humidity levels detected in Kiambu. Recommend copper fungicide preventive application across coffee blocks.",
+      "created_at": "2026-08-01 08:00:00"
+    },
+    {
+      "id": "ADV-02",
+      "title": "Spider Mite Advisory Kericho Region",
+      "county": "Kericho County",
+      "severity": "Medium",
+      "message": "Dry spell forecast in Kericho may increase spider mite prevalence. Inspect lower canopy foliage twice weekly.",
+      "created_at": "2026-08-02 10:30:00"
+    }
+  ],
+  "alert_settings": {
+    "minInfectedLeaves": 5,
+    "minScanAreaHa": 0.5,
+    "alertRadiusKm": 10,
+    "maxAlertsPerTrigger": 25,
+    "rollingWindowDays": 7,
+    "updatedBy": "Agricultural Officer",
+    "updatedAt": "2026-11-25 07:26:53"
+  }
+}

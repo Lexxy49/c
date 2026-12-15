@@ -1,0 +1,736 @@
+{% extends "base.html" %}
+
+{% block title %}
+Treatments &amp; Outbreak Guide
+{% endblock %}
+
+{% block header_subtitle %}Pruning, Outbreak Criteria &amp; Dosage Guide{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/treatment.css">
+{% endblock %}
+
+{% block content %}
+<div class="page-container space-y-6">
+
+  <div style="background: white; border: 1px solid var(--border-light); border-radius: 10px; padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="font-size: 1.35rem; font-weight: 700; color: #0f172a;">
+        Pruning, Outbreak Criteria &amp; Dosage Guide
+      </h2>
+      <p style="font-size: 0.82rem; color: #64748b; margin-top: 2px;">
+        Leaf lesion sizing, Minor vs. Major outbreak literature criteria, water-jet vs. rust warnings, and sprayer tank mixing ratios.
+      </p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      {% if currentUser and currentUser.role == 'Farmer' %}
+      <a href="/upload.html" class="btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.78rem;">
+        <i data-lucide="scan" style="width: 14px;"></i> Scan Leaf
+      </a>
+      {% endif %}
+      {% if currentUser and currentUser.role == 'Agricultural Officer' %}
+      <a href="/analysis.html" class="btn-secondary" style="padding: 0.5rem 0.95rem; font-size: 0.78rem;">
+        <i data-lucide="bar-chart-3" style="width: 14px;"></i> View Analysis
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="treat-tabs">
+    <button class="treat-tab-btn active" onclick="switchTreatTab('tabExcision', this)">
+      <i data-lucide="scissors" style="width: 15px;"></i> Pruning &amp; Excision
+    </button>
+    <button class="treat-tab-btn" onclick="switchTreatTab('tabOutbreakLiterature', this)">
+      <i data-lucide="book-open" style="width: 15px;"></i> Outbreak Literature Review
+    </button>
+    <button class="treat-tab-btn" onclick="switchTreatTab('tabEarlyWarning', this)">
+      <i data-lucide="alert-triangle" style="width: 15px;"></i> Early Warning &amp; Scouting
+    </button>
+    <button class="treat-tab-btn" onclick="switchTreatTab('tabWaterDirectives', this)">
+      <i data-lucide="droplet" style="width: 15px;"></i> Water Protocols
+    </button>
+    <button class="treat-tab-btn" onclick="switchTreatTab('tabDosageCalc', this)">
+      <i data-lucide="calculator" style="width: 15px;"></i> Dosage Calculator
+    </button>
+  </div>
+
+  <!-- TAB 1: HOW TO CROP / REMOVE INFECTED AREA -->
+  <div id="tabExcision" class="treat-tab-pane active space-y-6">
+
+    <div class="disease-card disease-card-highlight">
+      <div class="calc-header">
+        <div>
+          <h3 class="calc-title">
+            <i data-lucide="crop" class="calc-icon"></i> Leaf Lesion Cropper &amp; Excision Guide
+          </h3>
+          <p style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">
+            Preview a random archive specimen, adjust infected leaf area with the presets or slider, and follow the KALRO/CABI pruning instructions.
+          </p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; align-items: start; margin-top: 0.5rem;">
+
+        <!-- Left: Interactive Leaf Canvas -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.4rem;">
+            <label style="font-size: 0.78rem; font-weight: 600; color: #0f172a;">
+              Specimen Category
+            </label>
+            <div style="display: flex; gap: 0.3rem; flex-wrap: wrap;">
+              <button class="sample-chip active" id="btnFilterRust" onclick="setCropperDisease('rust')" style="font-size: 0.72rem; padding: 4px 9px;">Leaf Rust</button>
+              <button class="sample-chip" id="btnFilterMites" onclick="setCropperDisease('mites')" style="font-size: 0.72rem; padding: 4px 9px;">Spider Mites</button>
+              <button class="sample-chip" id="btnFilterHealthy" onclick="setCropperDisease('healthy')" style="font-size: 0.72rem; padding: 4px 9px;">Healthy</button>
+            </div>
+          </div>
+
+          <div class="cropper-container" id="cropperContainer">
+            <img id="cropperImage" src="" alt="Random Coffee Leaf Dataset Specimen" class="cropper-img">
+            <div class="crop-overlay-box" id="cropBox" style="width: 50%; height: 50%; top: 25%; left: 25%;">
+              <span class="crop-overlay-label" id="cropBoxLabel">25% Infected Area</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.65rem 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div style="min-width: 0; flex: 1;">
+              <span style="font-size: 0.7rem; font-weight: 600; color: #059669; display: block;">Selected Specimen</span>
+              <span style="font-size: 0.8rem; color: #0f172a; font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="specimenActiveName">Loading leaf specimen...</span>
+              <span style="font-size: 0.72rem; color: #64748b;" id="specimenActiveStage"></span>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <button class="btn-primary" onclick="pickRandomSpecimen(currentCropperDisease)" style="padding: 0.4rem 0.75rem; font-size: 0.74rem;">
+                <i data-lucide="shuffle" style="width: 13px;"></i> Random Leaf
+              </button>
+              {% if currentUser and (currentUser.role == 'Agricultural Officer' or currentUser.role == 'Administrator') %}
+              <a href="/dataset.html" style="font-size: 0.74rem; font-weight: 600; color: #374151; text-decoration: none; white-space: nowrap;">Full Dataset &rarr;</a>
+              {% endif %}
+            </div>
+          </div>
+
+          <div style="margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <span style="font-size: 0.74rem; font-weight: 600; color: #64748b;">Quick Presets:</span>
+            <div style="display: flex; gap: 0.4rem;">
+              <button class="btn-secondary" onclick="applyInfectionPreset(5)" style="padding: 3px 9px; font-size: 0.72rem;">5% Early Fleck</button>
+              <button class="btn-secondary" onclick="applyInfectionPreset(25)" style="padding: 3px 9px; font-size: 0.72rem;">25% Moderate</button>
+              <button class="btn-secondary" onclick="applyInfectionPreset(60)" style="padding: 3px 9px; font-size: 0.72rem;">60% Severe</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; color: #374151;">
+              <span>Infected Leaf Area (%)</span>
+              <span id="sliderValueText" class="tabular-nums" style="color: #ea580c; font-weight: 700;">25%</span>
+            </div>
+            <input type="range" id="cropInfectionSlider" min="1" max="85" value="25" oninput="onCropSliderChange(this.value)" style="width: 100%; margin-top: 6px; accent-color: #ea580c;">
+          </div>
+        </div>
+
+        <!-- Right: Dynamic Pruning & Excision Protocol -->
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 0.75rem; gap: 0.5rem; flex-wrap: wrap;">
+            <div>
+              <span id="outStageBadge" style="font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: #ffedd5; color: #9a3412;">
+                Stage 2 - Moderate Infection
+              </span>
+              <h4 id="outActionTitle" style="font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-top: 6px;">
+                Lateral Branch Cutback &amp; Skirt Pruning
+              </h4>
+            </div>
+            <span id="outToolBadge" style="font-size: 0.72rem; background: #e0f2fe; color: #0284c7; padding: 3px 8px; border-radius: 5px; font-weight: 600;">
+              Bypass Pruners + 70% Alcohol
+            </span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.8rem;">
+            <div>
+              <strong style="color: #0f172a; display: flex; align-items: center; gap: 4px;">
+                <i data-lucide="scissors" style="width: 14px; color: #059669;"></i> Pruning Technique
+              </strong>
+              <p id="outExcisionSteps" style="color: #374151; margin-top: 2px; line-height: 1.45;">
+                Cut primary lateral branches 5 cm back into clean, symptom-free green wood beyond the last lesion. Trim at a slight slant away from lateral buds.
+              </p>
+            </div>
+
+            <div>
+              <strong style="color: #0f172a; display: flex; align-items: center; gap: 4px;">
+                <i data-lucide="droplet" style="width: 14px; color: #0284c7;"></i> Water &amp; Moisture Rule
+              </strong>
+              <p id="outWaterSteps" style="color: #374151; margin-top: 2px; line-height: 1.45;">
+                Never spray plain water on rust lesions. Use water strictly to mix Copper Oxychloride 50 WP (50 g / 20 L tank) applied within 24 hours of cutting to seal pruning wounds.
+              </p>
+            </div>
+
+            <div>
+              <strong style="color: #0f172a; display: flex; align-items: center; gap: 4px;">
+                <i data-lucide="trash-2" style="width: 14px; color: #e11d48;"></i> Containment &amp; Disposal
+              </strong>
+              <p id="outDisposalSteps" style="color: #374151; margin-top: 2px; line-height: 1.45;">
+                Place pruned material directly into heavy-gauge polythene bags at the tree. Carry downwind outside the plot and burn or deep-bury (&gt;50 cm) with lime.
+              </p>
+            </div>
+
+            <div style="background: white; padding: 0.75rem; border-radius: 7px; border: 1px solid #e2e8f0;">
+              <strong style="color: #0f172a; display: flex; align-items: center; gap: 4px;">
+                <i data-lucide="shield-check" style="width: 14px; color: #059669;"></i> Tool Sterilization
+              </strong>
+              <p id="outSterilization" style="color: #4b5563; margin-top: 2px;">
+                Dip secateur blades in 70% isopropyl alcohol or 1:10 household bleach for 30 seconds between every tree to prevent cross-tree spread.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 3 Stage Cards -->
+    <div class="grid-3">
+      <div class="disease-card">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">1. Mild Infestation (&lt;15%)</h4>
+        <p style="font-size: 0.78rem; color: #059669; font-weight: 600;">Spot Excision &amp; Pinpoint Isolation</p>
+        <p style="font-size: 0.8rem; color: #374151; line-height: 1.5;">
+          Clip individual leaves with a 2–3 cm green margin and bag them immediately at the tree. For early spider mites, high-pressure morning water washes dislodge egg clusters.
+        </p>
+      </div>
+
+      <div class="disease-card">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">2. Moderate Infection (15%–40%)</h4>
+        <p style="font-size: 0.78rem; color: #ea580c; font-weight: 600;">Lateral Branch Pruning &amp; Skirt Lifting</p>
+        <p style="font-size: 0.8rem; color: #374151; line-height: 1.5;">
+          Prune infected lateral branches 5 cm into healthy wood. Lift lower branches 35 cm from ground to reduce rain splash and desucker dense centers to lower humidity below 80%.
+        </p>
+      </div>
+
+      <div class="disease-card">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: #0f172a;">3. Severe Outbreak (&gt;40%)</h4>
+        <p style="font-size: 0.78rem; color: #e11d48; font-weight: 600;">Stumping Rejuvenation &amp; Copper Seal</p>
+        <p style="font-size: 0.8rem; color: #374151; line-height: 1.5;">
+          Cut the main trunk 35–45 cm above ground at a 45-degree slant away from prevailing rain. Seal the cut face with copper oxychloride paste to prevent wood rot.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB 2: OUTBREAK CLASSIFICATION & LITERATURE REVIEW -->
+  <div id="tabOutbreakLiterature" class="treat-tab-pane space-y-6">
+
+    <div class="disease-card" style="background: linear-gradient(135deg, #064e3b 0%, #047857 100%); color: #ffffff; border-color: #047857;">
+      <span style="font-size: 0.76rem; font-weight: 600; color: #b7d7c2;">
+        Epidemiological Reference Summary
+      </span>
+      <h3 style="font-size: 1.25rem; font-weight: 700;">
+        Criteria for Classifying Major vs. Minor Outbreaks
+      </h3>
+      <p style="font-size: 0.84rem; color: #dbe5de; line-height: 1.55; max-width: 900px;">
+        Distinguishing an endemic baseline (Minor Outbreak) from a regional epidemic (Major Outbreak) draws on the logistic growth curves of <strong>Kushalappa &amp; Eskes (1989)</strong>, Mesoamerican rust syntheses by <strong>Avelino et al. (2018)</strong>, high-density thresholds of <strong>Zambolim (2016)</strong>, and extension guidelines from <strong>KALRO CRI (2022)</strong> and <strong>CABI (2023)</strong>.
+      </p>
+    </div>
+
+    <div class="disease-card">
+      <div>
+        <h4 style="font-size: 1.02rem; font-weight: 700; color: #0f172a;">
+          Comparative Criteria Matrix: Minor vs. Major Outbreak
+        </h4>
+        <p style="font-size: 0.78rem; color: #64748b;">Field thresholds and research justification</p>
+      </div>
+
+      <div class="lit-table-wrapper">
+        <table class="lit-table">
+          <thead>
+            <tr>
+              <th style="width: 22%;">Parameter</th>
+              <th style="width: 28%; background: #1b4332;">Minor Outbreak (Endemic / Incipient)</th>
+              <th style="width: 28%; background: #7f1d1d;">Major Outbreak (Epidemic / Severe)</th>
+              <th style="width: 22%;">Literature Reference</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Leaf Incidence (%)</strong><br><span style="font-size: 0.72rem; color: #64748b;">Share of scouted leaves with lesions</span></td>
+              <td><span style="color: #059669; font-weight: 700;">&lt; 10%</span> of surveyed leaves. Pathogen remains in lag phase.</td>
+              <td><span style="color: #b91c1c; font-weight: 700;">&ge; 20% to 30%</span> of leaves showing sporulating pustules; logarithmic growth phase.</td>
+              <td><strong>Kushalappa &amp; Eskes (1989)</strong>: above 20% incidence, auto-infection outpaces spore dissipation.</td>
+            </tr>
+            <tr>
+              <td><strong>Canopy Defoliation &amp; Severity</strong><br><span style="font-size: 0.72rem; color: #64748b;">Foliage loss and necrotic area</span></td>
+              <td><span style="color: #059669; font-weight: 700;">&lt; 15%</span> leaf surface infected; <span style="color: #059669; font-weight: 700;">&lt; 5%</span> premature leaf drop.</td>
+              <td><span style="color: #b91c1c; font-weight: 700;">&gt; 40%</span> leaf surface loss; defoliation (<span style="color: #b91c1c; font-weight: 700;">&gt; 30%–50%</span> drop) on bearing branches.</td>
+              <td><strong>Avelino et al. (2018)</strong>: defoliation &gt;30% starves developing cherries and triggers dieback.</td>
+            </tr>
+            <tr>
+              <td><strong>Spatial Spread</strong><br><span style="font-size: 0.72rem; color: #64748b;">Neighbor parcel spread</span></td>
+              <td>Confined to isolated basins, hollows, or road edges; no neighbor alerts within 1 km.</td>
+              <td>Cluster of <span style="color: #b91c1c; font-weight: 700;">&ge; 2 positive detections</span> across neighboring farms within 2.0 km over 7 days.</td>
+              <td><strong>KALRO CRI (2022)</strong>: valley wind plumes carry rust spores 1–2 km between plots.</td>
+            </tr>
+            <tr>
+              <td><strong>Bearing Laterals &amp; Cherries</strong><br><span style="font-size: 0.72rem; color: #64748b;">Fruit-bearing shoots</span></td>
+              <td>Productive branches intact; green cherry development normal.</td>
+              <td>Primary branch dieback, shoot scorching, and berry shriveling on the wood.</td>
+              <td><strong>Cannell (1985)</strong>: heavy crop load diverts sucrose from leaf defense.</td>
+            </tr>
+            <tr>
+              <td><strong>Projected Yield Loss</strong><br><span style="font-size: 0.72rem; color: #64748b;">Economic threshold</span></td>
+              <td><span style="color: #059669; font-weight: 700;">&lt; 5% – 10%</span> localized variance; below economic injury level.</td>
+              <td><span style="color: #b91c1c; font-weight: 700;">30% to &gt;70%</span> crop loss requiring rejuvenation stumping.</td>
+              <td><strong>FAO Coffee Guidelines</strong>: crosses economic injury margin.</td>
+            </tr>
+            <tr>
+              <td><strong>Field Action</strong><br><span style="font-size: 0.72rem; color: #64748b;">Standard control</span></td>
+              <td>Spot excision, 35 cm skirt pruning, and preventative Copper Oxychloride 50 WP spray.</td>
+              <td>Systemic curative triazole/strobilurin spray, heavy sanitation pruning, or 45° stumping.</td>
+              <td><strong>Zambolim (2016)</strong>; <strong>KALRO CRI Bulletins</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="disease-card">
+      <div>
+        <h4 style="font-size: 1.08rem; font-weight: 700; color: #0f172a;">
+          Four Early Signs of an Escalating Major Outbreak
+        </h4>
+        <p style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">
+          Visual, environmental, and physiological indicators showing a parcel is shifting from minor baseline to epidemic spread.
+        </p>
+      </div>
+
+      <div class="early-signs-grid">
+
+        <div class="early-sign-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.72rem; font-weight: 700; color: #92400e;">1. Visual Indicator</span>
+            <span style="font-size: 0.72rem; font-weight: 600; color: #ea580c;">14–21 Days Latency</span>
+          </div>
+          <h5 style="font-size: 0.92rem; font-weight: 700; color: #0f172a;">Surge in Stage 0 Chlorotic Flecks</h5>
+          <p style="font-size: 0.78rem; color: #374151; line-height: 1.5;">
+            1–3 mm translucent pale yellow-green flecks appear on upper leaf surfaces before orange spore powder shows underneath.
+          </p>
+          <div style="background: #fffbeb; padding: 0.6rem; border-radius: 6px; font-size: 0.74rem; color: #78350f; border: 1px solid #fde68a;">
+            <strong>Threshold:</strong> When &gt;15% of scouted leaves show flecks, latent pustules are incubating and will sporulate together in ~14 days.
+          </div>
+          <span style="font-size: 0.7rem; color: #64748b; font-style: italic;">Ref: Avelino et al. (2018), Phytopathology</span>
+        </div>
+
+        <div class="early-sign-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.72rem; font-weight: 700; color: #9f1239;">2. Lesion Density</span>
+            <span style="font-size: 0.72rem; font-weight: 600; color: #e11d48;">&ge; 5 Spots / Leaf</span>
+          </div>
+          <h5 style="font-size: 0.92rem; font-weight: 700; color: #0f172a;">Coalescing Spots &amp; Vertical Climb</h5>
+          <p style="font-size: 0.78rem; color: #374151; line-height: 1.5;">
+            Five or more spots per leaf merge into necrotic blotches while infection climbs from lower skirts into the mid-canopy.
+          </p>
+          <div style="background: #fff5f5; padding: 0.6rem; border-radius: 6px; font-size: 0.74rem; color: #881337; border: 1px solid #fecdd3;">
+            <strong>Threshold:</strong> Coalescence triggers ethylene stress and rapid premature leaf fall within 7–10 days.
+          </div>
+          <span style="font-size: 0.7rem; color: #64748b; font-style: italic;">Ref: Kushalappa &amp; Eskes (1989), CRC Press</span>
+        </div>
+
+        <div class="early-sign-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.72rem; font-weight: 700; color: #0284c7;">3. Canopy Weather</span>
+            <span style="font-size: 0.72rem; font-weight: 600; color: #0284c7;">&ge; 6h Continuous Wetness</span>
+          </div>
+          <h5 style="font-size: 0.92rem; font-weight: 700; color: #0f172a;">Sustained Leaf Wetness &amp; Humidity</h5>
+          <p style="font-size: 0.78rem; color: #374151; line-height: 1.5;">
+            Water film persists on leaf undersides for 6–8 hours at 21°C–25°C, or relative humidity stays &ge; 85% across three consecutive days.
+          </p>
+          <div style="background: #f0f9ff; padding: 0.6rem; border-radius: 6px; font-size: 0.74rem; color: #075985; border: 1px solid #bae6fd;">
+            <strong>Threshold:</strong> Urediniospores require 4–6 hours of free surface water to germinate and penetrate stomata.
+          </div>
+          <span style="font-size: 0.7rem; color: #64748b; font-style: italic;">Ref: Zambolim (2016); FAO Guidelines</span>
+        </div>
+
+        <div class="early-sign-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.72rem; font-weight: 700; color: #6d28d9;">4. Host Stress</span>
+            <span style="font-size: 0.72rem; font-weight: 600; color: #6d28d9;">Heavy Bearing Year</span>
+          </div>
+          <h5 style="font-size: 0.92rem; font-weight: 700; color: #0f172a;">High Cherry Crop Load</h5>
+          <p style="font-size: 0.78rem; color: #374151; line-height: 1.5;">
+            Heavy fruiting cycles paired with early rains and low foliar potassium draw carbohydrate reserves away from foliage.
+          </p>
+          <div style="background: #f5f3ff; padding: 0.6rem; border-radius: 6px; font-size: 0.74rem; color: #5b21b6; border: 1px solid #ddd6fe;">
+            <strong>Threshold:</strong> Leaves on overburdened branches lose defensive reserves and become far more susceptible to fungal entry.
+          </div>
+          <span style="font-size: 0.7rem; color: #64748b; font-style: italic;">Ref: Cannell (1985); Avelino et al. (2018)</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Outbreak Field Risk Assessor -->
+    <div class="disease-card eval-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <h4 style="font-size: 1.08rem; font-weight: 700; color: #0f172a;">
+            Outbreak Classification Field Assessor
+          </h4>
+          <p style="font-size: 0.78rem; color: #64748b;">
+            Enter field scouting measurements to evaluate outbreak severity against literature thresholds.
+          </p>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1rem;">
+
+        <div>
+          <label for="simOutbreakDisease" style="font-size: 0.76rem; font-weight: 600; color: #374151;">Target Pathogen</label>
+          <select id="simOutbreakDisease" style="width: 100%; padding: 0.5rem; border-radius: 7px; border: 1px solid #cbd5e1; font-size: 0.84rem; margin-top: 4px; background: white;" onchange="runOutbreakSimulation()">
+            <option value="rust">Coffee Leaf Rust (Hemileia vastatrix)</option>
+            <option value="mites">Red Spider Mites (Oligonychus coffeae)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="simLeafIncidence" style="font-size: 0.76rem; font-weight: 600; color: #374151;">Leaf Incidence (% Surveyed Leaves)</label>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 4px;">
+            <input type="range" id="simLeafIncidence" min="1" max="60" value="8" style="flex: 1; accent-color: #0284c7;" oninput="document.getElementById('simIncVal').innerText = this.value + '%'; runOutbreakSimulation();">
+            <span id="simIncVal" class="tabular-nums" style="font-size: 0.85rem; font-weight: 700; color: #0284c7; width: 45px;">8%</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="simDefoliation" style="font-size: 0.76rem; font-weight: 600; color: #374151;">Canopy Defoliation (%)</label>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 4px;">
+            <input type="range" id="simDefoliation" min="0" max="70" value="10" style="flex: 1; accent-color: #ea580c;" oninput="document.getElementById('simDefVal').innerText = this.value + '%'; runOutbreakSimulation();">
+            <span id="simDefVal" class="tabular-nums" style="font-size: 0.85rem; font-weight: 700; color: #ea580c; width: 45px;">10%</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="simLeafWetness" style="font-size: 0.76rem; font-weight: 600; color: #374151;">Continuous Leaf Wetness (Hours)</label>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 4px;">
+            <input type="range" id="simLeafWetness" min="0" max="14" step="0.5" value="4.0" style="flex: 1; accent-color: #059669;" oninput="document.getElementById('simWetVal').innerText = this.value + ' hrs'; runOutbreakSimulation();">
+            <span id="simWetVal" class="tabular-nums" style="font-size: 0.85rem; font-weight: 700; color: #059669; width: 55px;">4.0 hrs</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="simNeighborAlerts" style="font-size: 0.76rem; font-weight: 600; color: #374151;">Neighboring Farm Alerts (&le; 2 km)</label>
+          <select id="simNeighborAlerts" style="width: 100%; padding: 0.5rem; border-radius: 7px; border: 1px solid #cbd5e1; font-size: 0.84rem; margin-top: 4px; background: white;" onchange="runOutbreakSimulation()">
+            <option value="0">0 alerts (Isolated Inoculum)</option>
+            <option value="1">1 neighboring alert (Boundary Watch)</option>
+            <option value="2">2 alerts (Regional Cluster Warning)</option>
+            <option value="4">4+ alerts (Epidemic Contagion Zone)</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #e2e8f0;">
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: #374151; cursor: pointer;">
+          <input type="checkbox" id="simCheckStage0" onchange="runOutbreakSimulation()" style="width: 15px; height: 15px; accent-color: #ea580c;">
+          Stage 0 chlorotic flecks on &gt;15% of leaves
+        </label>
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: #374151; cursor: pointer;">
+          <input type="checkbox" id="simCheckEggs" onchange="runOutbreakSimulation()" style="width: 15px; height: 15px; accent-color: #e11d48;">
+          Spider mite egg clusters observed under lens
+        </label>
+      </div>
+
+      <div id="simResultCard" style="margin-top: 1.15rem; background: white; border-radius: 8px; border: 1px solid #e2e8f0; padding: 1.2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">
+          <div>
+            <span id="simClassificationBadge" style="font-size: 0.76rem; font-weight: 700; padding: 2px 8px; border-radius: 5px; background: #dcfce7; color: #166534;">
+              Minor Outbreak (Endemic / Incipient)
+            </span>
+            <h4 id="simClassificationTitle" style="font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-top: 6px;">
+              Manageable Field Baseline - Preventive Action Recommended
+            </h4>
+          </div>
+          <div style="text-align: right;">
+            <span style="font-size: 0.74rem; color: #64748b; font-weight: 600;">Risk Score</span>
+            <div id="simRiskMeter" class="tabular-nums" style="font-size: 1.4rem; font-weight: 700; color: #059669;">28 / 100</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 0.75rem; font-size: 0.8rem; line-height: 1.55;">
+          <p id="simLiteratureVerdict" style="color: #374151;">
+            Field metrics remain below the epidemic inflection point documented by Kushalappa &amp; Eskes (1989). Localized containment via spot excision and skirt pruning is recommended.
+          </p>
+
+          <div style="margin-top: 0.75rem;" id="simTriggeredSignsContainer">
+            <strong style="color: #0f172a; font-size: 0.76rem;">Triggered Early Warning Indicators:</strong>
+            <ul id="simTriggeredSignsList" style="list-style: none; margin-top: 4px; display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: #4b5563;">
+            </ul>
+          </div>
+
+          <div style="margin-top: 0.75rem; background: #f8fafc; padding: 0.75rem; border-radius: 7px; border: 1px solid #e2e8f0;">
+            <strong style="color: #0f172a; font-size: 0.76rem;">Recommended Field Protocol:</strong>
+            <ul id="simInterventionsList" style="list-style: disc; margin-left: 1.25rem; margin-top: 4px; font-size: 0.78rem; color: #374151;">
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TAB 3: EARLY WARNING SIGNS & SCOUTING -->
+  <div id="tabEarlyWarning" class="treat-tab-pane space-y-6">
+
+    <div class="grid-2">
+      <div class="disease-card">
+        <span style="font-size: 0.74rem; font-weight: 600; color: #ea580c;">Stage 0 · Pre-Sporulation</span>
+        <h3 class="disease-heading">Coffee Leaf Rust Early Warning Flecks</h3>
+        <p class="disease-latin">Hemileia vastatrix (Latent Phase: 14 to 42 Days)</p>
+        <p class="disease-desc mt-xs">
+          Before orange spore pustules break through the underside, the fungus grows internally for 2–6 weeks. Spotting flecks early prevents widespread defoliation.
+        </p>
+
+        <div class="treatment-info-box mt-xs">
+          <strong class="treatment-section-label" style="color: #92400e;">Visual Checklist:</strong>
+          <ul style="list-style: disc; margin-left: 1rem; margin-top: 4px;">
+            <li>Translucent pale yellow-green pinhead flecks (1–3 mm) on the upper leaf surface.</li>
+            <li>No orange powdery spores yet visible underneath.</li>
+            <li>Slight yellowing halos visible when held up to sunlight.</li>
+          </ul>
+
+          <strong class="treatment-section-label" style="color: #92400e;">Weather Triggers:</strong>
+          <ul style="list-style: disc; margin-left: 1rem; margin-top: 4px;">
+            <li>Overnight leaf wetness &gt; 6 continuous hours.</li>
+            <li>Canopy humidity &gt; 80% for 48 hours at 21°C–25°C.</li>
+          </ul>
+
+          <strong class="treatment-section-label" style="color: #166534;">Early Action:</strong>
+          <p class="mt-xs">Bag and remove affected leaves, and apply Copper Oxychloride 50 WP (2.5 g/L) before spores erupt.</p>
+        </div>
+      </div>
+
+      <div class="disease-card">
+        <span style="font-size: 0.74rem; font-weight: 600; color: #e11d48;">Early Colonization</span>
+        <h3 class="disease-heading">Red Spider Mite Stippling &amp; Webbing</h3>
+        <p class="disease-latin">Oligonychus coffeae (Cycle: 5 to 7 Days in Warm Dry Weather)</p>
+        <p class="disease-desc mt-xs">
+          Mites frequently colonize trees nearest unpaved dusty farm roads. Catching early vein stippling prevents severe leaf bronzing.
+        </p>
+
+        <div class="treatment-info-box mt-xs">
+          <strong class="treatment-section-label" style="color: #9f1239;">Visual Checklist:</strong>
+          <ul style="list-style: disc; margin-left: 1rem; margin-top: 4px;">
+            <li>Fine yellow or gray speckling along the upper midrib.</li>
+            <li>Fine webbing across petiole joints.</li>
+            <li>Tiny moving reddish specks visible with a 10x hand lens.</li>
+          </ul>
+
+          <strong class="treatment-section-label" style="color: #9f1239;">Weather Triggers:</strong>
+          <ul style="list-style: disc; margin-left: 1rem; margin-top: 4px;">
+            <li>Relative humidity &lt; 50% and temperatures &gt; 25°C.</li>
+            <li>More than 10 rainless days paired with road dust.</li>
+          </ul>
+
+          <strong class="treatment-section-label" style="color: #166534;">Early Action:</strong>
+          <p class="mt-xs">Spray morning water jets upward on leaf undersides to wash away eggs and webs without synthetic miticides.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="disease-card">
+      <h3 style="font-size: 1rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="clipboard-check" style="color: #059669; width: 17px;"></i>
+        Standard Field Scouting Protocol (20 Trees per Hectare)
+      </h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 0.5rem; font-size: 0.8rem;">
+        <div style="background: #f8fafc; padding: 0.85rem; border-radius: 7px; border: 1px solid #e2e8f0;">
+          <strong style="color: #0f172a;">1. W-Shaped Scouting Walk:</strong>
+          <p style="color: #4b5563; margin-top: 3px;">Walk a diagonal or W-shaped path every 14 days covering 20 trees across sunny slopes, valleys, and road borders.</p>
+        </div>
+        <div style="background: #f8fafc; padding: 0.85rem; border-radius: 7px; border: 1px solid #e2e8f0;">
+          <strong style="color: #0f172a;">2. Canopy Tier Sampling:</strong>
+          <p style="color: #4b5563; margin-top: 3px;">Inspect 5 mature leaves per tier from lower skirts, mid-canopy bearing laterals, and upper shoots (80–120 leaves/Ha).</p>
+        </div>
+        <div style="background: #f8fafc; padding: 0.85rem; border-radius: 7px; border: 1px solid #e2e8f0;">
+          <strong style="color: #0f172a;">3. White Paper Tap Test:</strong>
+          <p style="color: #4b5563; margin-top: 3px;">Hold plain white paper under a branch and tap firmly 3 times. Moving reddish-amber dots confirm active spider mites.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB 4: WATER PROTOCOLS -->
+  <div id="tabWaterDirectives" class="treat-tab-pane space-y-6">
+
+    <div class="grid-2">
+      <div class="disease-card">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 32px; height: 32px; border-radius: 7px; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center;"><i data-lucide="droplet" style="width: 17px;"></i></div>
+          <div>
+            <h4 style="font-size: 1rem; font-weight: 700; color: #0f172a;">High-Pressure Water-Jet Wash</h4>
+            <span style="font-size: 0.74rem; font-weight: 600; color: #0284c7;">Target: Red Spider Mites</span>
+          </div>
+        </div>
+        <p style="font-size: 0.8rem; color: #374151; line-height: 1.5;">
+          Pressurized plain water washes dislodge spider mite webs and break egg cycles without chemical residue.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.8rem;">
+          <div style="background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.75rem; border-radius: 7px;">
+            <strong style="color: #166534;">1. Pressure &amp; Angle:</strong>
+            <p style="color: #374151; margin-top: 2px;">Set knapsack or power sprayer to 15–20 PSI and angle the nozzle upward at 45° onto leaf undersides.</p>
+          </div>
+          <div style="background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.75rem; border-radius: 7px;">
+            <strong style="color: #166534;">2. Morning Window:</strong>
+            <p style="color: #374151; margin-top: 2px;">Apply between 06:00 and 08:30 while cooler air slows mite movement.</p>
+          </div>
+          <div style="background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.75rem; border-radius: 7px;">
+            <strong style="color: #166534;">3. Follow-Up Wash:</strong>
+            <p style="color: #374151; margin-top: 2px;">Repeat 4 days later to catch newly hatched nymphs before maturity.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="disease-card">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 32px; height: 32px; border-radius: 7px; background: #fee2e2; color: #e11d48; display: flex; align-items: center; justify-content: center;"><i data-lucide="alert-octagon" style="width: 17px;"></i></div>
+          <div>
+            <h4 style="font-size: 1rem; font-weight: 700; color: #0f172a;">Water Dispersal Warning</h4>
+            <span style="font-size: 0.74rem; font-weight: 600; color: #e11d48;">Target: Coffee Leaf Rust</span>
+          </div>
+        </div>
+        <p style="font-size: 0.8rem; color: #374151; line-height: 1.5;">
+          Never spray plain water or run overhead sprinklers across coffee blocks with active rust pustules.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.8rem;">
+          <div style="background: #fff5f5; border: 1px solid #fecdd3; padding: 0.75rem; border-radius: 7px;">
+            <strong style="color: #9f1239;">1. Splash Dispersal:</strong>
+            <p style="color: #4b5563; margin-top: 2px;">Water droplets striking orange pustules splash viable urediniospores 1–2 meters onto clean leaves.</p>
+          </div>
+          <div style="background: #fff5f5; border: 1px solid #fecdd3; padding: 0.75rem; border-radius: 7px;">
+            <strong style="color: #9f1239;">2. Germination Film:</strong>
+            <p style="color: #4b5563; margin-top: 2px;">Spores require 2–4+ hours of free surface water to germinate and enter stomata.</p>
+          </div>
+          <div style="background: #fff5f5; border: 1px solid #fecdd3; padding: 0.75rem; border-radius: 7px;">
+            <strong style="color: #9f1239;">3. Carrier Only:</strong>
+            <p style="color: #4b5563; margin-top: 2px;">Use water strictly as a carrier for Copper Oxychloride 50 WP (2.5 g/L) or Bordeaux Mixture (1%), and irrigate at ground level.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="disease-card">
+      <h3 style="font-size: 1rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="book-open" style="color: #059669; width: 17px;"></i>
+        Recommended Field Standards (KALRO, CABI &amp; World Coffee Research)
+      </h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 0.5rem; font-size: 0.8rem;">
+        <div style="background: #f8fafc; padding: 0.85rem; border-radius: 7px; border: 1px solid #e2e8f0;">
+          <strong style="color: #0f172a;">Shade Regulation (35%–45%):</strong>
+          <p style="color: #4b5563; margin-top: 3px;">Excess shade (&gt;60%) traps humid air favoring rust; full unshaded exposure increases drought stress and spider mites.</p>
+        </div>
+        <div style="background: #f8fafc; padding: 0.85rem; border-radius: 7px; border: 1px solid #e2e8f0;">
+          <strong style="color: #0f172a;">Foliar Potassium &amp; Silicon:</strong>
+          <p style="color: #4b5563; margin-top: 3px;">Soluble potassium silicate (2 g/L) reinforces epidermal cell walls against piercing mites and fungal penetration.</p>
+        </div>
+        <div style="background: #f8fafc; padding: 0.85rem; border-radius: 7px; border: 1px solid #e2e8f0;">
+          <strong style="color: #0f172a;">Napier Grass Road Buffers:</strong>
+          <p style="color: #4b5563; margin-top: 3px;">Bordering unpaved access roads with Napier grass traps airborne dust that shelters spider mites from predators.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB 5: DOSAGE & CHEMICAL CALCULATOR -->
+  <div id="tabDosageCalc" class="treat-tab-pane space-y-6">
+
+    <div class="disease-card disease-card-highlight">
+      <div class="calc-header">
+        <div>
+          <h3 class="calc-title">
+            <i data-lucide="calculator" class="calc-icon"></i> Sprayer Tank Dosage Calculator
+          </h3>
+          <p style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">
+            Calculate exact tank mix quantities by sprayer volume and treated acreage
+          </p>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <div>
+          <label for="calcTreatmentType" class="calc-label">Treatment Formulation</label>
+          <select id="calcTreatmentType" class="calc-input">
+            <option value="rust_copper">Coffee Leaf Rust - Copper Oxychloride 50 WP (Standard)</option>
+            <option value="rust_bordeaux">Coffee Leaf Rust - Bordeaux Mixture (1% Organic)</option>
+            <option value="rust_systemic">Coffee Leaf Rust - Systemic Triazole (Epoxiconazole / Triadimefon)</option>
+            <option value="mites_neem">Spider Mites - Cold-Pressed Neem Oil Emulsion</option>
+            <option value="mites_abamectin">Spider Mites - Abamectin 1.8% EC (Selective Acaricide)</option>
+          </select>
+        </div>
+        <div>
+          <label for="calcWaterLiters" class="calc-label">Knapsack Tank Volume (Liters)</label>
+          <input type="number" id="calcWaterLiters" value="20" min="5" max="1000" class="calc-input tabular-nums">
+        </div>
+        <div>
+          <label for="calcAcres" class="calc-label">Area to Spray (Acres)</label>
+          <input type="number" id="calcAcres" value="1.5" step="0.5" min="0.5" max="100" class="calc-input tabular-nums">
+        </div>
+      </div>
+
+      <div class="calc-result-box">
+        <div>
+          <span class="calc-result-label">Mix per Sprayer Tank</span>
+          <h4 id="calcOutputDosage" class="calc-result-main tabular-nums">50 grams Copper Oxychloride per 20L Tank</h4>
+          <p id="calcOutputTotal" class="calc-result-sub tabular-nums">Total Requirement: ~375 grams across 150 Liters spray solution.</p>
+        </div>
+        <button id="btnCopyRecipe" class="btn-primary btn-action">
+          <i data-lucide="copy" style="width: 14px;"></i> Copy Recipe
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="disease-card">
+        <div class="card-top">
+          <div>
+            <span style="font-size: 0.72rem; font-weight: 600; color: #ea580c;">Fungal Pathogen · High Risk</span>
+            <h3 class="disease-heading">Coffee Leaf Rust (CLR)</h3>
+            <p class="disease-latin">Hemileia vastatrix</p>
+          </div>
+        </div>
+        <p class="disease-desc">
+          Powdery orange-yellow spore lesions on leaf undersides leading to premature defoliation and branch dieback.
+        </p>
+        <div class="treatment-info-box">
+          <strong>Preventative / Organic:</strong>
+          <p class="mt-xs">Apply 1% Bordeaux mixture or Copper Oxychloride before main rainy seasons.</p>
+          <strong class="treatment-section-label">Systemic Options:</strong>
+          <p class="mt-xs">Epoxiconazole or Cyproconazole triazole sprays when field incidence exceeds 15%.</p>
+        </div>
+      </div>
+
+      <div class="disease-card">
+        <div class="card-top">
+          <div>
+            <span style="font-size: 0.72rem; font-weight: 600; color: #e11d48;">Arachnid Pest · Medium Risk</span>
+            <h3 class="disease-heading">Red Spider Mites</h3>
+            <p class="disease-latin">Oligonychus coffeae</p>
+          </div>
+        </div>
+        <p class="disease-desc">
+          Sap-feeding mites causing upper-surface bronzing, stippling, and fine webbing during dry periods.
+        </p>
+        <div class="treatment-info-box">
+          <strong>Preventative / Organic:</strong>
+          <p class="mt-xs">Neem oil spray (10 ml/L + soap emulsifier) paired with high-pressure morning water washes.</p>
+          <strong class="treatment-section-label">Selective Acaricides:</strong>
+          <p class="mt-xs">Abamectin 1.8% EC or Spiromesifen if severe bronzing spreads.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/treatment.js"></script>
+{% endblock %}

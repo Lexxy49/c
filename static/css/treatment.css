@@ -1,0 +1,407 @@
+/* Professional Polish Treatment CSS */
+@import url('/static/css/index.css');
+
+.disease-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.disease-card-highlight {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 1.25rem;
+}
+
+.calc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.calc-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calc-icon {
+  color: #10b981;
+  width: 18px;
+}
+
+.calc-badge {
+  font-size: 0.72rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.calc-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.calc-input, .calc-select {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.calc-result-box {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.calc-result-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #047857;
+}
+
+.calc-result-main {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #064e3b;
+  margin-top: 2px;
+}
+
+.calc-result-sub {
+  font-size: 0.78rem;
+  color: #047857;
+  margin-top: 2px;
+}
+
+/* Treatment Page Nav Tabs */
+.treat-tabs {
+  display: flex;
+  gap: 0.35rem;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+}
+
+.treat-tab-btn {
+  padding: 0.65rem 1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.treat-tab-btn:hover {
+  color: #0f172a;
+}
+
+.treat-tab-btn.active {
+  color: #059669;
+  border-bottom-color: #10b981;
+}
+
+.treat-tab-pane {
+  display: none;
+}
+
+.treat-tab-pane.active {
+  display: block;
+}
+
+/* Leaf Cropper Box */
+.cropper-container {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 320px;
+  background: #0f172a;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.cropper-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.crop-overlay-box {
+  position: absolute;
+  border: 2px dashed #ef4444;
+  background: rgba(239, 68, 68, 0.25);
+  cursor: move;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.15s ease, height 0.15s ease;
+}
+
+.crop-overlay-label {
+  background: rgba(0, 0, 0, 0.75);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.tag-pill {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.tag-pill-rust {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.tag-pill-mites {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.disease-heading {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-top: 0.25rem;
+}
+
+.disease-latin {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-style: italic;
+}
+
+.disease-desc {
+  font-size: 0.8rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.treatment-info-box {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 1rem;
+  font-size: 0.75rem;
+  color: #334155;
+}
+
+.treatment-section-label {
+  display: block;
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+
+.mt-xs {
+  margin-top: 0.25rem;
+}
+
+/* Specimen Library Strip */
+.specimen-strip {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.5rem 0.25rem;
+  scroll-behavior: smooth;
+}
+
+.specimen-strip::-webkit-scrollbar {
+  height: 6px;
+}
+
+.specimen-strip::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+
+.specimen-strip::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.specimen-thumb-item {
+  flex: 0 0 88px;
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.specimen-thumb-item:hover {
+  transform: translateY(-2px);
+  border-color: #10b981;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+}
+
+.specimen-thumb-item.active {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+}
+
+.specimen-thumb-img {
+  width: 100%;
+  height: 62px;
+  object-fit: cover;
+}
+
+.specimen-thumb-meta {
+  padding: 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: white;
+  color: #334155;
+}
+
+/* Literature Outbreak Review Styling */
+.lit-table-wrapper {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  margin-top: 1rem;
+}
+
+.lit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.lit-table th {
+  background: #0f172a;
+  color: white;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.lit-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: top;
+  color: #334155;
+}
+
+.lit-table tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.early-signs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.early-sign-card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.early-sign-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+.sign-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  display: inline-block;
+  width: fit-content;
+}
+
+.sign-badge-visual {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.sign-badge-env {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.sign-badge-physio {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.sign-badge-spatial {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+/* Outbreak Evaluator Box */
+.eval-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 1.5rem;
+}

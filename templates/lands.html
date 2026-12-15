@@ -1,0 +1,563 @@
+{% extends "base.html" %}
+
+{% block title %}
+Farm Lands & Regional Outbreaks
+{% endblock %}
+
+{% block header_subtitle %}Farm Lands & Disease Surveillance{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js" crossorigin=""></script>
+<style>
+  .land-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.25rem;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .land-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  .land-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .badge-healthy { background: #dcfce7; color: #059669; }
+  .badge-rust { background: #ffedd5; color: #ea580c; }
+  .badge-mites { background: #fee2e2; color: #b91c1c; }
+  .badge-surveillance { background: #f1f5f9; color: #475569; }
+
+  .gps-chip {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: monospace;
+    font-size: 0.72rem;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .alert-item {
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .alert-item.unread {
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+  .alert-item.read {
+    border-color: #e5e7eb;
+    opacity: 0.85;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+  }
+  .modal-box {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 650px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 2rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+
+  .map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 0.9rem;
+  }
+  .map-toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .map-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    user-select: none;
+  }
+  .map-control-select {
+    padding: 5px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #0f172a;
+    background: #ffffff;
+    cursor: pointer;
+  }
+  .map-region-btn {
+    padding: 5px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #334155;
+    background: #ffffff;
+    cursor: pointer;
+  }
+  .map-region-btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+  .map-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 490px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    background: #f1f5f9;
+  }
+  #liveFreeMap {
+    width: 100%;
+    height: 490px;
+    z-index: 1;
+  }
+  .cofai-leaflet-pin {
+    background: transparent;
+    border: none;
+  }
+  .map-legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.75rem;
+    color: #475569;
+  }
+  .heatmap-gradient-swatch {
+    width: 120px;
+    height: 10px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, rgba(16,185,129,0.55) 0%, rgba(250,204,21,0.8) 35%, rgba(249,115,22,0.9) 70%, rgba(225,29,72,0.95) 100%);
+    border: 1px solid #cbd5e1;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <!-- Header & Action Bar -->
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+    <div>
+      <h2 style="font-size: 1.5rem; font-weight: 800; color: #0f172a;">Farm Lands & Outbreak Surveillance</h2>
+      <p style="font-size: 0.85rem; color: #64748b;">Manage multiple coffee plots per farmer, track GPS coordinates, and monitor location-based disease alerts.</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem; align-items: center;">
+      <button type="button" class="btn-primary" onclick="openAddLandModal()" style="padding: 0.5rem 1rem; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;">
+        <i data-lucide="plus" style="width: 16px;"></i> Register Land Parcel
+      </button>
+      {% if currentUser.role == 'Agricultural Officer' %}
+      <button type="button" class="btn-secondary" onclick="openBroadcastModal()" style="padding: 0.5rem 1rem; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 600; cursor: pointer;">
+        <i data-lucide="radio" style="width: 16px; color: #ea580c;"></i> Outbreak Broadcast
+      </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Metric Summary Cards -->
+  <div class="grid-4" style="margin-bottom: 1.5rem;">
+    <div class="card">
+      <p class="metric-label">Registered Coffee Lands</p>
+      <h2 id="metricTotalLands" class="metric-value">0 Parcels</h2>
+      <div class="progress-track"><div class="progress-fill bg-sky" style="width: 100%;"></div></div>
+    </div>
+    <div class="card">
+      <p class="metric-label">Infected / Alert Lands</p>
+      <h2 id="metricInfectedLands" class="metric-value metric-value-rust">0 Outbreaks</h2>
+      <div class="progress-track"><div id="barInfectedLands" class="progress-fill bg-rust" style="width: 0%;"></div></div>
+    </div>
+    <div class="card">
+      <p class="metric-label">Active Proximity Alerts</p>
+      <h2 id="metricActiveAlerts" class="metric-value metric-value-mites">0 Unread</h2>
+      <div class="progress-track"><div id="barActiveAlerts" class="progress-fill bg-mites" style="width: 0%;"></div></div>
+    </div>
+    <div class="card">
+      <p class="metric-label">Surveillance Radius</p>
+      <h2 id="metricSurveillanceRadius" class="metric-value metric-value-healthy">10.0 km</h2>
+      <div class="progress-track"><div class="progress-fill bg-healthy" style="width: 100%;"></div></div>
+    </div>
+  </div>
+
+  <!-- Regional Outbreak Notice / Banner -->
+  <div id="outbreakAlertBanner" class="alert-box" style="margin-bottom: 1.5rem; display: none; background: #fff1f2; border-color: #fecdd3;">
+    <div class="alert-content">
+      <div class="alert-badge" style="background: #e11d48; color: white;">ALERT</div>
+      <div>
+        <p class="alert-title" style="color: #9f1239;" id="outbreakBannerTitle">Active Regional Outbreak Warning</p>
+        <p class="alert-desc" style="color: #881337;" id="outbreakBannerDesc">Coffee Leaf Rust has been detected within 5km of registered parcels in Kiambu County.</p>
+      </div>
+    </div>
+    <button onclick="scrollToAlerts()" class="alert-link" style="background: #e11d48; color: white; border: none; cursor: pointer; padding: 6px 12px; border-radius: 6px;">
+      VIEW ALERTS (<span id="bannerUnreadCount">0</span>)
+    </button>
+  </div>
+
+  <!-- Main Tabs: Lands Grid, Alerts, & Live Map -->
+  <div style="display: flex; gap: 1rem; border-bottom: 1px solid #e2e8f0; margin-bottom: 1.5rem; flex-wrap: wrap;">
+    <button id="tabBtnLands" onclick="switchLandTab('lands')" style="padding: 0.75rem 1.25rem; font-weight: 700; font-size: 0.85rem; border: none; background: none; border-bottom: 2px solid #059669; color: #059669; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+      <i data-lucide="map-pin" style="width: 16px;"></i> Registered Land Parcels (<span id="tabCountLands">0</span>)
+    </button>
+    <button id="tabBtnAlerts" onclick="switchLandTab('alerts')" style="padding: 0.75rem 1.25rem; font-weight: 700; font-size: 0.85rem; border: none; background: none; border-bottom: 2px solid transparent; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+      <i data-lucide="bell" style="width: 16px;"></i> Proximity Disease Alerts (<span id="tabCountAlerts">0</span>)
+    </button>
+    <button id="tabBtnMap" onclick="switchLandTab('map')" style="padding: 0.75rem 1.25rem; font-weight: 700; font-size: 0.85rem; border: none; background: none; border-bottom: 2px solid transparent; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+      <i data-lucide="map" style="width: 16px;"></i> Live Map &amp; Heatmap
+    </button>
+  </div>
+
+  <!-- Tab 1: Lands Grid View -->
+  <div id="tabContentLands">
+    <!-- Filter bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+      <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+        <select id="filterCounty" onchange="filterLands()" style="padding: 0.4rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; background: white;">
+          <option value="All">All Counties</option>
+          <option value="Kiambu County">Kiambu County</option>
+          <option value="Nyeri County">Nyeri County</option>
+          <option value="Kericho County">Kericho County</option>
+        </select>
+        <select id="filterStatus" onchange="filterLands()" style="padding: 0.4rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; background: white;">
+          <option value="All">All Health Statuses</option>
+          <option value="Healthy">Healthy Only</option>
+          <option value="Coffee Leaf Rust">Coffee Leaf Rust</option>
+          <option value="Spider Mites">Spider Mites</option>
+        </select>
+      </div>
+      <input type="text" id="searchLandInput" placeholder="Search land or farmer name..." oninput="filterLands()" style="padding: 0.4rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; width: 260px;">
+    </div>
+
+    <!-- Lands Cards Grid -->
+    <div id="landsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;">
+      <!-- Dynamic Land Cards Injected Here -->
+      <div class="card" style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+        <p style="color: #64748b;">Loading land parcels from database...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Proximity Alerts Feed -->
+  <div id="tabContentAlerts" style="display: none;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <p style="font-size: 0.85rem; color: #64748b;">Automated GPS alerts triggered when disease is diagnosed on neighboring lands within 10 km.</p>
+      <button onclick="markAllAlertsRead()" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; color: #334155; cursor: pointer;">
+        Mark All As Read
+      </button>
+    </div>
+    <div id="alertsList">
+      <!-- Dynamic Alert Items Injected Here -->
+    </div>
+  </div>
+
+  <!-- Tab 3: Live Free OpenStreetMap & Disease Outbreak Heatmap -->
+  <div id="tabContentMap" style="display: none;">
+    <div class="card" style="padding: 1.35rem;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 1rem;">
+        <div>
+          <h3 style="font-size: 1.12rem; font-weight: 800; color: #0f172a;">Live Coffee Surveillance Map &amp; Disease Heatmap</h3>
+          <p style="font-size: 0.8rem; color: #64748b;">Free OpenStreetMap &amp; satellite parcel view, disease outbreak intensity heatmap, and active geofence alert rings</p>
+        </div>
+        <div style="display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap;">
+          <button type="button" id="btnModeFreeMap" onclick="setMapDisplayMode('free')" class="map-region-btn" style="background: #0f172a; color: #ffffff; border-color: #0f172a;">Live Map</button>
+          <button type="button" id="btnModeRadar" onclick="setMapDisplayMode('radar')" class="map-region-btn">Proximity Radar</button>
+          <button type="button" onclick="refreshSurveillanceLive(true)" class="map-region-btn" style="display: inline-flex; align-items: center; gap: 4px; color: #059669; border-color: #a7f3d0;">
+            <i data-lucide="refresh-cw" style="width: 13px; height: 13px;"></i> Sync Now
+          </button>
+        </div>
+      </div>
+
+      <!-- Map Controls Toolbar -->
+      <div class="map-toolbar">
+        <div class="map-toolbar-group">
+          <label class="map-toggle-label">
+            <input type="checkbox" id="toggleHeatmapLayer" checked onchange="syncMapOverlays()"> Outbreak Heatmap
+          </label>
+          <label class="map-toggle-label">
+            <input type="checkbox" id="toggleGeofenceLayer" checked onchange="syncMapOverlays()"> <span id="geofenceToggleLabel">Surveillance Rings (10 km)</span>
+          </label>
+          <label class="map-toggle-label">
+            <input type="checkbox" id="toggleMarkersLayer" checked onchange="syncMapOverlays()"> Parcel Pins
+          </label>
+          <label class="map-toggle-label">
+            <input type="checkbox" id="toggleLiveAutoSync" checked onchange="toggleAutoSyncPolling()"> Live Sync (15s)
+          </label>
+        </div>
+
+        <div class="map-toolbar-group">
+          <select id="mapFilterDisease" onchange="syncMapOverlays()" class="map-control-select" aria-label="Filter map parcels by disease">
+            <option value="All">All Parcels</option>
+            <option value="Outbreaks">Outbreaks Only</option>
+            <option value="Coffee Leaf Rust">Coffee Leaf Rust</option>
+            <option value="Spider Mites">Spider Mites</option>
+            <option value="Healthy">Healthy</option>
+          </select>
+
+          <select id="mapTypeSelect" onchange="changeFreeMapTileLayer()" class="map-control-select" aria-label="Select base map view">
+            <option value="streets">OpenStreetMap</option>
+            <option value="satellite">Satellite (Esri)</option>
+            <option value="terrain">Terrain (Topo)</option>
+          </select>
+
+          <button type="button" onclick="fitAllMapParcels()" class="map-region-btn">Fit All</button>
+          <button type="button" onclick="focusMapCounty('Kiambu County')" class="map-region-btn">Kiambu</button>
+          <button type="button" onclick="focusMapCounty('Nyeri County')" class="map-region-btn">Nyeri</button>
+          <button type="button" onclick="focusMapCounty('Kericho County')" class="map-region-btn">Kericho</button>
+          <button type="button" onclick="locateCurrentDevice()" class="map-region-btn" style="display: inline-flex; align-items: center; gap: 4px;">
+            <i data-lucide="crosshair" style="width: 12px; height: 12px;"></i> My GPS
+          </button>
+        </div>
+      </div>
+
+      <!-- Free Leaflet Map + Outbreak Heatmap Container -->
+      <div id="freeMapWrap" class="map-canvas-wrap">
+        <div id="liveFreeMap"></div>
+      </div>
+
+      <!-- Spatial Proximity SVG Fallback Container -->
+      <div id="radarFallbackWrap" style="display: none; background: #0f172a; border-radius: 12px; padding: 1.5rem; color: white; position: relative; min-height: 440px; flex-direction: column; justify-content: center; align-items: center;">
+        <svg id="radarSvg" width="100%" height="380" viewBox="0 0 800 380" style="max-width: 800px; width: 100%;">
+          <circle cx="400" cy="190" r="60" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="4" />
+          <circle cx="400" cy="190" r="120" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4" />
+          <circle cx="400" cy="190" r="170" fill="none" stroke="#475569" stroke-width="1" />
+          <line x1="400" y1="20" x2="400" y2="360" stroke="#1e293b" stroke-width="1" />
+          <line x1="100" y1="190" x2="700" y2="190" stroke="#1e293b" stroke-width="1" />
+          <text x="410" y="35" fill="#64748b" font-size="10">Radius: 10 km (Regional Surveillance Zone)</text>
+          <text x="410" y="80" fill="#64748b" font-size="10">Radius: 5 km (Immediate Danger Zone)</text>
+          <text x="410" y="135" fill="#64748b" font-size="10">Radius: 2 km (High Proximity)</text>
+          <g id="radarPinsGroup"></g>
+        </svg>
+      </div>
+
+      <!-- Legend & Live Telemetry Footer -->
+      <div class="map-legend-bar">
+        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+          <span style="display: inline-flex; align-items: center; gap: 5px; font-weight: 600;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #059669; display: inline-block;"></span> Healthy
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 5px; font-weight: 600;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #ea580c; display: inline-block;"></span> Coffee Leaf Rust
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 5px; font-weight: 600;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #e11d48; display: inline-block;"></span> Spider Mites
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600;">
+            <span>Heatmap Risk: Low</span>
+            <span class="heatmap-gradient-swatch"></span>
+            <span>Critical</span>
+          </span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap;">
+          <span id="mapHeatmapEngineLabel" style="font-weight: 600; color: #334155;">Click any parcel pin for agronomic details, or click map to register a plot</span>
+          <span id="mapLastSyncLabel" style="color: #64748b;">Syncing...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal: Register New Land Parcel -->
+<div id="modalAddLand" class="modal-backdrop">
+  <div class="modal-box">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a;">Register New Coffee Land Parcel</h3>
+      <button onclick="closeAddLandModal()" style="border: none; background: none; font-size: 1.25rem; cursor: pointer; color: #94a3b8;">&times;</button>
+    </div>
+    <form id="formAddLand" onsubmit="handleCreateLand(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div id="landFormFeedback" style="display: none; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.78rem; font-weight: 600;"></div>
+      <div>
+        <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">Owner Farmer</label>
+        {% if currentUser.role == 'Agricultural Officer' %}
+        <select id="landFarmerId" required style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">
+          <option value="USR-8821">Wanjiku Kamau (USR-8821)</option>
+          <option value="USR-102">Peter Kiprono (USR-102)</option>
+          <option value="USR-103">Grace Muthoni (USR-103)</option>
+          <option value="USR-104">Samuel Mwangi (USR-104)</option>
+        </select>
+        {% else %}
+        <input type="text" readonly value="{{ currentUser.name }} ({{ currentUser.id }})" style="width: 100%; padding: 0.6rem; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem; color: #334155;">
+        <input type="hidden" id="landFarmerId" value="{{ currentUser.id }}">
+        {% endif %}
+      </div>
+
+      <div>
+        <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">Land / Parcel Name</label>
+        <input type="text" id="landName" required placeholder="e.g., Kiambu Block B2 (North Ridge)" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">GPS Latitude (DD)</label>
+          <input type="number" step="0.0001" id="landLat" required value="-1.1650" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">GPS Longitude (DD)</label>
+          <input type="number" step="0.0001" id="landLon" required value="36.8420" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">Area Size (Hectares)</label>
+          <input type="number" step="0.1" id="landArea" required value="3.5" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">Coffee Variety</label>
+          <input type="text" id="landVariety" value="SL28 & Batian" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">
+        </div>
+      </div>
+
+      <div>
+        <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">County / Administrative Region</label>
+        <select id="landCounty" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">
+          <option value="Kiambu County">Kiambu County</option>
+          <option value="Nyeri County">Nyeri County</option>
+          <option value="Kericho County">Kericho County</option>
+          <option value="Murang'a County">Murang'a County</option>
+          <option value="Kirinyaga County">Kirinyaga County</option>
+        </select>
+      </div>
+
+      <div>
+        <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">Location Description / Landmarks</label>
+        <input type="text" id="landDesc" placeholder="e.g. Near Chania River crossing, high altitude slope" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
+        <button type="button" onclick="closeAddLandModal()" style="padding: 0.6rem 1.25rem; border: 1px solid #cbd5e1; background: white; border-radius: 8px; font-weight: 600; cursor: pointer;">Cancel</button>
+        <button type="submit" class="btn-primary" style="padding: 0.6rem 1.5rem;">Save Land Parcel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Land Agronomic Report -->
+<div id="modalLandReport" class="modal-backdrop">
+  <div class="modal-box" style="max-width: 750px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 1rem;">
+      <div>
+        <span style="font-size: 0.7rem; font-weight: 800; color: #059669; text-transform: uppercase;">Agronomic Land Report</span>
+        <h3 id="reportLandTitle" style="font-size: 1.4rem; font-weight: 800; color: #0f172a;">Kiambu Block A4</h3>
+        <p id="reportLandMeta" style="font-size: 0.8rem; color: #64748b;">Farmer: Wanjiku Kamau • 4.5 Ha • SL28</p>
+      </div>
+      <button onclick="closeLandReportModal()" style="border: none; background: none; font-size: 1.5rem; cursor: pointer; color: #94a3b8;">&times;</button>
+    </div>
+
+    <!-- Report Body -->
+    <div id="reportBodyContent" style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <p style="color: #64748b;">Loading land report...</p>
+    </div>
+  </div>
+</div>
+
+{% if currentUser.role == 'Agricultural Officer' %}
+<!-- Modal: Broadcast Scan Reminder (Officer Only) -->
+<div id="modalBroadcast" class="modal-backdrop">
+  <div class="modal-box">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a;">Broadcast Regional Outbreak Reminder</h3>
+      <button type="button" onclick="closeBroadcastModal()" style="border: none; background: none; font-size: 1.25rem; cursor: pointer; color: #94a3b8;">&times;</button>
+    </div>
+    <form id="formBroadcast" onsubmit="handleBroadcastReminder(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+      <div id="broadcastFormFeedback" style="display: none; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.78rem; font-weight: 600;"></div>
+      <div>
+        <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">Target County</label>
+        <select id="bCounty" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">
+          <option value="">All Registered Regions</option>
+          <option value="Kiambu County">Kiambu County</option>
+          <option value="Nyeri County">Nyeri County</option>
+          <option value="Kericho County">Kericho County</option>
+        </select>
+      </div>
+
+      <div>
+        <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">Detected Disease Trigger</label>
+        <select id="bDisease" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">
+          <option value="Coffee Leaf Rust">Coffee Leaf Rust</option>
+          <option value="Spider Mites">Spider Mites</option>
+        </select>
+      </div>
+
+      <div>
+        <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">Surveillance Alert Radius (km)</label>
+        <input type="number" id="bRadius" value="5.0" step="0.5" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">
+      </div>
+
+      <div>
+        <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">Alert Message</label>
+        <textarea id="bMessage" rows="3" style="width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.25rem; font-size: 0.85rem;">Regional Outbreak Alert: Elevated Coffee Leaf Rust cases reported within your zone. Please conduct urgent foliar inspections and submit a disease scan.</textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
+        <button type="button" onclick="closeBroadcastModal()" style="padding: 0.6rem 1.25rem; border: 1px solid #cbd5e1; background: white; border-radius: 8px; font-weight: 600; cursor: pointer;">Cancel</button>
+        <button type="submit" class="btn-primary" style="padding: 0.6rem 1.5rem; background: #ea580c;">Dispatch Broadcast Alert</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/lands.js"></script>
+{% endblock %}

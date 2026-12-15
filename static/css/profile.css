@@ -1,0 +1,11 @@
+/* Professional Polish Profile Page CSS */
+@import url('/static/css/index.css');
+
+.profile-card {
+  max-width: 600px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}

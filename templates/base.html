@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Overview{% endblock %} | CofAI Coffee Pathology</title>
+  <link rel="stylesheet" href="/static/css/index.css">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">C</div>
+      <div>
+        <h1 class="brand-title">CofAI</h1>
+        <span class="brand-sub">Coffee Pathology &amp; Scouting</span>
+      </div>
+    </div>
+
+    <ul class="nav-list" id="sidebarNavList">
+      <li><a href="/index.html" class="nav-link"><i data-lucide="home"></i> Overview</a></li>
+
+      {% if currentUser %}
+        {% if currentUser.role == 'Farmer' %}
+          <li><a href="/dashboard.html" class="nav-link"><i data-lucide="layout-dashboard"></i> Farmer Dashboard</a></li>
+          <li><a href="/upload.html" class="nav-link"><i data-lucide="upload-cloud"></i> Disease Scan</a></li>
+          <li><a href="/lands.html" class="nav-link"><i data-lucide="map-pin"></i> My Lands &amp; Alerts <span id="sidebarAlertBadge" style="display: none; background: #c2410c; color: white; border-radius: 4px; padding: 1px 6px; font-size: 0.65rem; font-weight: 700; margin-left: auto;">0</span></a></li>
+          <li><a href="/history.html" class="nav-link"><i data-lucide="history"></i> My Scan Logs</a></li>
+          <li><a href="/treatment.html" class="nav-link"><i data-lucide="book-open"></i> Treatments</a></li>
+        {% elif currentUser.role == 'Agricultural Officer' %}
+          <li><a href="/dashboard.html" class="nav-link"><i data-lucide="layout-dashboard"></i> Officer Dashboard</a></li>
+          <li><a href="/lands.html" class="nav-link"><i data-lucide="map-pin"></i> Farm Lands &amp; Alerts <span id="sidebarAlertBadge" style="display: none; background: #c2410c; color: white; border-radius: 4px; padding: 1px 6px; font-size: 0.65rem; font-weight: 700; margin-left: auto;">0</span></a></li>
+          <li><a href="/analysis.html" class="nav-link"><i data-lucide="bar-chart-3"></i> Data Analysis</a></li>
+          <li><a href="/dataset.html" class="nav-link"><i data-lucide="database"></i> Leaf Dataset</a></li>
+          <li><a href="/history.html" class="nav-link"><i data-lucide="history"></i> Regional Scan Logs</a></li>
+          <li><a href="/treatment.html" class="nav-link"><i data-lucide="book-open"></i> Treatments</a></li>
+        {% elif currentUser.role == 'Administrator' %}
+          <li><a href="/admin.html" class="nav-link"><i data-lucide="settings"></i> Administration</a></li>
+          <li><a href="/dashboard.html" class="nav-link"><i data-lucide="layout-dashboard"></i> Model Metrics</a></li>
+          <li><a href="/dataset.html" class="nav-link"><i data-lucide="database"></i> Leaf Dataset</a></li>
+        {% endif %}
+        <li><a href="/profile.html" class="nav-link"><i data-lucide="user"></i> Profile</a></li>
+      {% else %}
+        <li><a href="/login.html" class="nav-link"><i data-lucide="log-in"></i> Sign In</a></li>
+      {% endif %}
+    </ul>
+
+    <div class="sidebar-user" style="flex-direction: column; align-items: stretch; gap: 0.6rem;">
+      {% if currentUser %}
+        <div style="display: flex; align-items: center; gap: 0.7rem;">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2310b981' fill-opacity='0.2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2334d399' font-family='sans-serif' font-size='20' font-weight='700'%3E{{ currentUser.name[0] | upper }}%3C/text%3E%3C/svg%3E" alt="User Avatar" class="user-avatar" id="globalUserAvatar">
+          <div style="min-width: 0; flex: 1;">
+            <p style="font-size: 0.8rem; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="globalUserName">{{ currentUser.name }}</p>
+            <p style="font-size: 0.68rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="globalUserRole">{{ currentUser.role }} · {{ currentUser.county }}</p>
+          </div>
+        </div>
+        <button type="button" id="btnGlobalLogout" style="width: 100%; padding: 0.42rem 0.65rem; border-radius: 6px; border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(255, 255, 255, 0.06); color: #e2e8f0; font-size: 0.74rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;">
+          <i data-lucide="log-out" style="width: 13px; height: 13px;"></i> Sign Out
+        </button>
+      {% else %}
+        <div style="display: flex; align-items: center; gap: 0.7rem;">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2364748b' fill-opacity='0.25'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23cbd5e1' font-family='sans-serif' font-size='20' font-weight='700'%3EG%3C/text%3E%3C/svg%3E" alt="Guest" class="user-avatar" id="globalUserAvatar">
+          <div>
+            <p style="font-size: 0.8rem; font-weight: 600; color: #ffffff;" id="globalUserName">Guest Visitor</p>
+            <p style="font-size: 0.68rem; color: #94a3b8;" id="globalUserRole">Sign in to access portal</p>
+          </div>
+        </div>
+        <a href="/login.html" style="width: 100%; padding: 0.45rem 0.65rem; border-radius: 6px; background: #10b981; color: #ffffff; font-size: 0.75rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;">
+          <i data-lucide="log-in" style="width: 13px; height: 13px;"></i> Sign In
+        </a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="header">
+      <div class="header-breadcrumb">
+        <span>CofAI</span> / <span style="color: #0f172a; font-weight: 600;" id="breadcrumbPage">{% block header_subtitle %}Overview{% endblock %}</span>
+      </div>
+      <div style="display: flex; gap: 0.75rem; align-items: center;">
+        {% if currentUser and (currentUser.role == 'Farmer' or currentUser.role == 'Agricultural Officer') %}
+          <a href="/lands.html?tab=alerts" id="headerAlertBtn" style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; background: #fff5f5; border: 1px solid #fecdd3; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #9f1239; text-decoration: none; white-space: nowrap;">
+            <i data-lucide="bell" style="width: 13px; height: 13px;"></i>
+            <span id="headerAlertCount">Proximity Alerts</span>
+          </a>
+        {% elif currentUser and currentUser.role == 'Administrator' %}
+          <a href="/admin.html" style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #0f172a; text-decoration: none; white-space: nowrap;">
+            <i data-lucide="shield" style="width: 13px; height: 13px;"></i> Admin Portal
+          </a>
+        {% else %}
+          <a href="/login.html" style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #065f46; text-decoration: none; white-space: nowrap;">
+            <i data-lucide="log-in" style="width: 13px; height: 13px;"></i> Sign In
+          </a>
+        {% endif %}
+      </div>
+    </header>
+
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <script>
+    window.__COFAI_USER__ = {{ (currentUser if currentUser else null) | dump | safe }};
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const currentPath = window.location.pathname;
+      const navLinks = document.querySelectorAll(".nav-link");
+      navLinks.forEach(link => {
+        const href = link.getAttribute("href");
+        if (href && (currentPath === href || (currentPath === "/" && href.includes("index.html")) || currentPath.endsWith(href))) {
+          link.classList.add("active");
+        }
+      });
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+
+      try {
+        if (window.__COFAI_USER__) {
+          localStorage.setItem("cofai_user", JSON.stringify(window.__COFAI_USER__));
+        } else {
+          localStorage.removeItem("cofai_user");
+        }
+      } catch (e) {}
+
+      const logoutBtn = document.getElementById("btnGlobalLogout");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", async () => {
+          try {
+            await fetch("/api/auth/logout", {
+              method: "POST",
+              headers: { "X-Requested-With": "XMLHttpRequest" }
+            });
+          } catch (e) {}
+          try { localStorage.removeItem("cofai_user"); } catch (e) {}
+          window.location.href = "/login.html";
+        });
+      }
+
+      if (window.__COFAI_USER__ && (window.__COFAI_USER__.role === "Farmer" || window.__COFAI_USER__.role === "Agricultural Officer")) {
+        fetch('/api/alerts/summary')
+          .then(r => r.json())
+          .then(d => {
+            if (d.success && d.unread > 0) {
+              const badge = document.getElementById('sidebarAlertBadge');
+              if (badge) {
+                badge.textContent = d.unread;
+                badge.style.display = 'inline-block';
+              }
+              const hCount = document.getElementById('headerAlertCount');
+              if (hCount) {
+                hCount.textContent = `${d.unread} Proximity Alerts`;
+              }
+            }
+          })
+          .catch(() => {});
+      }
+    });
+  </script>
+
+  {% block extra_scripts %}
+  {% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+{% block title %}
+Disease Scan
+{% endblock %}
+
+{% block header_subtitle %}Disease Scan &amp; Land Diagnostics{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/upload.css">
+<style>
+  .land-selector-bar {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 1rem 1.35rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .land-meta-text {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .alert-banner-outbreak {
+    background: #fff5f5;
+    border: 1px solid #fecdd3;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <div style="max-width: 900px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 1.25rem;">
+
+    <div>
+      <h2 style="font-size: 1.4rem; font-weight: 700; color: #0f172a;">Upload Coffee Leaf Photo</h2>
+      <p style="font-size: 0.85rem; color: #64748b;">Select or drop a leaf photograph to classify disease status, link the scan to a land parcel, and check regional alerts.</p>
+    </div>
+
+    <div class="land-selector-bar">
+      <div style="flex: 1; min-width: 260px;">
+        <label for="targetLandSelect" style="font-size: 0.76rem; font-weight: 600; color: #0f172a; display: flex; align-items: center; gap: 4px;">
+          <i data-lucide="map-pin" style="width: 14px; color: #059669;"></i> Target Land Parcel
+        </label>
+        <select id="targetLandSelect" onchange="onLandSelectChange()" style="width: 100%; margin-top: 0.3rem; padding: 0.5rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.85rem; background: #f8fafc; font-weight: 600;">
+          <option value="LND-101">Loading farmer lands...</option>
+        </select>
+      </div>
+
+      <div id="landDetailsBox" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+        <span class="land-meta-text" id="pillGps"><i data-lucide="navigation" style="width: 12px;"></i> GPS: -1.1714, 36.8356</span>
+        <span style="color: #cbd5e1;">·</span>
+        <span class="land-meta-text" id="pillArea"><i data-lucide="layers" style="width: 12px;"></i> 4.5 Ha</span>
+        <span style="color: #cbd5e1;">·</span>
+        <span class="land-meta-text" id="pillVariety"><i data-lucide="leaf" style="width: 12px;"></i> SL28 &amp; Ruiru 11</span>
+        <a href="/lands.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; text-decoration: none; margin-left: 4px;">Manage Lands</a>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 1rem 1.35rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+        <p style="font-size: 0.86rem; font-weight: 700; color: #0f172a;">Test with Archive Leaf Specimens</p>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button onclick="shuffleUploadSpecimens()" class="btn-secondary" style="padding: 5px 10px; font-size: 0.76rem;">
+            <i data-lucide="shuffle" style="width: 13px;"></i> Load Different Leaves
+          </button>
+          <button onclick="triggerCameraInput()" class="btn-primary" style="padding: 5px 10px; font-size: 0.76rem;">
+            <i data-lucide="camera" style="width: 14px;"></i> Camera Snapshot
+          </button>
+        </div>
+      </div>
+
+      <div id="uploadSpecimenGallery" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 0.6rem;">
+        <div style="grid-column: 1/-1; padding: 1.25rem; text-align: center; font-size: 0.78rem; color: #64748b;">
+          Loading coffee leaf specimens from archive...
+        </div>
+      </div>
+    </div>
+
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+      <div style="width: 48px; height: 48px; background: #ecfdf5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.85rem; color: #059669;">
+        <i data-lucide="upload-cloud" style="width: 24px; height: 24px;"></i>
+      </div>
+      <h4 style="font-size: 0.96rem; font-weight: 700; color: #0f172a;">Drag and drop a leaf photo here</h4>
+      <p style="font-size: 0.8rem; color: #64748b; margin-top: 0.25rem;">PNG or JPG up to 15 MB</p>
+      <button type="button" class="btn-primary" style="margin-top: 0.9rem; padding: 0.45rem 1.1rem; font-size: 0.78rem;">Browse Files</button>
+    </div>
+
+    <div class="card" id="previewCard" style="display: none;">
+      <h3 style="font-size: 0.96rem; font-weight: 700; color: #0f172a; margin-bottom: 0.9rem;">Image Check &amp; Parcel Link</h3>
+      <div style="display: flex; gap: 1.35rem; flex-wrap: wrap;">
+        <img id="leafPreviewImg" src="" alt="Selected leaf preview" style="width: 200px; height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0;">
+        <div style="flex: 1;">
+          <p style="font-size: 0.84rem; font-weight: 600; color: #0f172a;" id="valStatus">Checking image dimensions and foliage...</p>
+          <ul id="valCheckList" style="font-size: 0.76rem; color: #64748b; list-style: none; display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.5rem;">
+            <li style="display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="check-circle" style="color: #059669; width: 14px;"></i> Focus and lighting within normal range</li>
+            <li style="display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="check-circle" style="color: #059669; width: 14px;"></i> Leaf subject detected in frame</li>
+            <li style="display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="check-circle" style="color: #059669; width: 14px;"></i> Linked to selected land parcel</li>
+          </ul>
+          <button class="btn-primary" id="btnPredict" onclick="runPrediction()" style="margin-top: 1rem; width: 100%; justify-content: center;">
+            Analyze Leaf Image
+          </button>
+          <div id="predictErrorBanner" style="display: none; margin-top: 0.65rem; padding: 0.55rem 0.75rem; border-radius: 6px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; font-size: 0.78rem; font-weight: 600;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card" id="resultCard" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <span style="font-size: 0.74rem; font-weight: 600; color: #64748b;">Diagnosis</span>
+          <h2 style="font-size: 1.6rem; font-weight: 700; color: #0f172a;" id="resTitle">Coffee Leaf Rust</h2>
+          <p style="font-size: 0.8rem; color: #64748b; font-style: italic;" id="resScientific">Hemileia vastatrix</p>
+          <div style="margin-top: 0.45rem; font-size: 0.76rem; color: #4b5563;">
+            <span>Parcel: <strong id="resLandName">Kiambu Block A4</strong></span>
+          </div>
+        </div>
+        <div style="text-align: right;">
+          <div class="tabular-nums" style="font-size: 1.85rem; font-weight: 700; color: #059669;" id="resConfidence">96.8%</div>
+          <span style="font-size: 0.72rem; font-weight: 600; color: #64748b;">Confidence</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 1.25rem;">
+        <h4 style="font-size: 0.84rem; font-weight: 700; color: #374151; margin-bottom: 0.65rem;">Class Probabilities</h4>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.76rem;">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-weight: 600;"><span>Coffee Leaf Rust</span><span class="tabular-nums" id="probRust">96.8%</span></div>
+            <div class="prob-bar"><div class="prob-fill" id="barRust" style="width: 96.8%; background: #ea580c;"></div></div>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-weight: 600;"><span>Spider Mites</span><span class="tabular-nums" id="probMites">1.5%</span></div>
+            <div class="prob-bar"><div class="prob-fill" id="barMites" style="width: 1.5%; background: #e11d48;"></div></div>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-weight: 600;"><span>Healthy Leaf</span><span class="tabular-nums" id="probHealthy">1.2%</span></div>
+            <div class="prob-bar"><div class="prob-fill" id="barHealthy" style="width: 1.2%; background: #059669;"></div></div>
+          </div>
+          <div id="rowInvalid" style="display: none;">
+            <div style="display: flex; justify-content: space-between; font-weight: 600;"><span style="color: #b91c1c;">Unknown / Invalid Image</span><span class="tabular-nums" id="probInvalid">0%</span></div>
+            <div class="prob-bar"><div class="prob-fill" id="barInvalid" style="width: 0%; background: #b91c1c;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="resEarlyWarningCard" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 1.1rem; margin-bottom: 1.1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.74rem; font-weight: 600;">
+              <span id="resEwBadge" style="color: #92400e;">Stage 0/1: Early Fleck Warning</span>
+              <span style="color: #d97706;">·</span>
+              <span id="resEwLatency" style="color: #78350f;">Latent Window: 14–42 Days</span>
+            </div>
+            <h4 id="resEwTitle" style="font-size: 1rem; font-weight: 700; color: #78350f; margin-top: 4px;">
+              Pre-Sporulation Detection Warning
+            </h4>
+          </div>
+          <button onclick="openLeafCropperModal()" class="btn-primary" style="padding: 5px 10px; font-size: 0.74rem;">
+            <i data-lucide="crop" style="width: 13px;"></i> Crop Infected Area
+          </button>
+        </div>
+        <p id="resEwMessage" style="font-size: 0.78rem; color: #78350f; margin-top: 6px; line-height: 1.5;">
+          Chlorotic yellow flecks detected on upper foliage before orange spore pustules develop on the underside.
+        </p>
+      </div>
+
+      <div id="resExcisionPanel" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.1rem; margin-bottom: 1.1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+          <h4 style="font-size: 0.94rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
+            <i data-lucide="scissors" style="width: 15px; color: #059669;"></i> Pruning &amp; Excision Steps
+          </h4>
+          <span style="font-size: 0.74rem; color: #64748b; font-weight: 500;">KALRO / CABI Guidelines</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.78rem;">
+          <div id="resWaterBox" style="padding-bottom: 0.65rem; border-bottom: 1px solid #e2e8f0;">
+            <strong id="resWaterHeading" style="color: #0284c7; display: flex; align-items: center; gap: 4px;">
+              <i data-lucide="droplet" style="width: 14px;"></i> Water Treatment Directive
+            </strong>
+            <p id="resWaterText" style="color: #374151; margin-top: 3px; line-height: 1.45;">
+              Never spray plain overhead water on rust pustules; use water strictly as a carrier for 2.5 g/L Copper Oxychloride wash.
+            </p>
+          </div>
+
+          <div style="padding-bottom: 0.65rem; border-bottom: 1px solid #e2e8f0;">
+            <strong id="resPruningHeading" style="color: #ea580c; display: flex; align-items: center; gap: 4px;">
+              <i data-lucide="scissors" style="width: 14px;"></i> Sanitation Pruning
+            </strong>
+            <p id="resPruningText" style="color: #374151; margin-top: 3px; line-height: 1.45;">
+              Cut lateral branches 5 cm back into clean green wood beyond the last lesion, lift canopy skirts 35–40 cm above soil, and disinfect blades in 70% alcohol.
+            </p>
+          </div>
+
+          <div>
+            <strong style="color: #059669; display: flex; align-items: center; gap: 4px;">
+              <i data-lucide="book-open" style="width: 14px;"></i> Field Management (KALRO &amp; CABI)
+            </strong>
+            <p id="resInternetText" style="color: #374151; margin-top: 3px; line-height: 1.45;">
+              Maintain 35–45% regulated agroforestry shade, install Napier grass roadside windbreaks, and apply foliar Potassium and Calcium.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.1rem;">
+        <h4 style="font-size: 0.9rem; font-weight: 700; color: #0f172a; margin-bottom: 0.45rem;">Recommended Treatment</h4>
+        <ul id="resTreatments" style="font-size: 0.8rem; color: #374151; list-style: disc; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem;">
+          <li>Prune infected branches immediately to improve canopy airflow.</li>
+          <li>Apply Copper Oxychloride 50 WP (500 g per 200 L spray tank).</li>
+        </ul>
+      </div>
+
+      <div id="resAlertBox" class="alert-banner-outbreak" style="display: none;">
+        <i data-lucide="bell" style="width: 18px; height: 18px; color: #e11d48; flex-shrink: 0; margin-top: 2px;"></i>
+        <div>
+          <h5 style="font-size: 0.85rem; font-weight: 700; color: #9f1239;">Regional Outbreak Notification</h5>
+          <p id="resAlertText" style="font-size: 0.78rem; color: #881337; margin-top: 2px;">Proximity alert dispatched to neighboring farms within 10.0 km.</p>
+          <div id="resAlertsNeighborList" style="margin-top: 0.5rem; font-size: 0.74rem; color: #9f1239;"></div>
+        </div>
+      </div>
+
+      <!-- Registered Scan Log Confirmation -->
+      <div id="resLogConfirmBox" style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 0.9rem 1.1rem; margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <span style="font-size: 0.72rem; font-weight: 700; color: #065f46; text-transform: uppercase;">Scan Log Registered</span>
+          <p style="font-size: 0.8rem; color: #064e3b; margin-top: 2px;">
+            Record <strong id="resScanLogId" style="font-family: monospace;">PRD-00000</strong> saved at <span id="resScanLogTime" class="tabular-nums">--</span>.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" onclick="downloadLatestScanLog('csv')" class="btn-secondary" style="padding: 5px 10px; font-size: 0.74rem;">
+            <i data-lucide="download" style="width: 13px;"></i> Download CSV
+          </button>
+          <button type="button" onclick="downloadLatestScanLog('json')" class="btn-secondary" style="padding: 5px 10px; font-size: 0.74rem;">
+            <i data-lucide="file-json" style="width: 13px;"></i> Download JSON
+          </button>
+          <a href="/history.html" class="btn-secondary" style="padding: 5px 10px; font-size: 0.74rem; text-decoration: none;">
+            <i data-lucide="history" style="width: 13px;"></i> View All Logs
+          </a>
+        </div>
+      </div>
+
+      <!-- Post-Scan Field Review & Verification -->
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.15rem; margin-top: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <h4 style="font-size: 0.94rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
+              <i data-lucide="clipboard-check" style="width: 15px; color: #059669;"></i> Leave Post-Scan Field Review
+            </h4>
+            <p style="font-size: 0.76rem; color: #64748b;">Verify diagnosis on the leaf sample, record field observations, and attach your review to the downloadable log.</p>
+          </div>
+          <span id="reviewSavedBadge" style="display: none; font-size: 0.74rem; font-weight: 700; color: #059669;">Review Saved to Log</span>
+        </div>
+
+        <form id="postScanReviewForm" onsubmit="submitPostScanReview(event)" style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem;">
+            <div>
+              <label for="revName" style="font-size: 0.74rem; font-weight: 600; color: #374151;">Reviewer Name</label>
+              <input type="text" id="revName" required value="{{ currentUser.name if currentUser else '' }}" style="width: 100%; margin-top: 3px; padding: 0.45rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem;">
+            </div>
+            <div>
+              <label for="revRole" style="font-size: 0.74rem; font-weight: 600; color: #374151;">Role</label>
+              <select id="revRole" style="width: 100%; margin-top: 3px; padding: 0.45rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; background: white;">
+                <option value="Farmer">Farmer</option>
+                <option value="Agricultural Officer">Agricultural Officer</option>
+                <option value="Agronomist">Agronomist</option>
+              </select>
+            </div>
+            <div>
+              <label for="revStatus" style="font-size: 0.74rem; font-weight: 600; color: #374151;">Verification Status</label>
+              <select id="revStatus" style="width: 100%; margin-top: 3px; padding: 0.45rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; background: white;">
+                <option value="Confirmed">Confirmed</option>
+                <option value="Monitoring">Monitoring</option>
+                <option value="Treated">Treated</option>
+                <option value="Needs Re-scan">Needs Re-scan</option>
+              </select>
+            </div>
+            <div>
+              <label for="revRating" style="font-size: 0.74rem; font-weight: 600; color: #374151;">Match Rating (1–5)</label>
+              <select id="revRating" style="width: 100%; margin-top: 3px; padding: 0.45rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem; background: white;">
+                <option value="5">5 / 5 - Exact Match</option>
+                <option value="4">4 / 5 - Accurate</option>
+                <option value="3">3 / 5 - Partial Match</option>
+                <option value="2">2 / 5 - Uncertain</option>
+                <option value="1">1 / 5 - Incorrect</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="revComment" style="font-size: 0.74rem; font-weight: 600; color: #374151;">Field Observation &amp; Treatment Note</label>
+            <textarea id="revComment" rows="2" required placeholder="e.g., Confirmed orange pustules on lower canopy branches; scheduled copper oxychloride spray and skirt pruning." style="width: 100%; margin-top: 3px; padding: 0.5rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.8rem;"></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+            <button type="submit" id="btnSubmitScanReview" class="btn-primary" style="padding: 0.45rem 1rem; font-size: 0.78rem;">
+              Save Review to Log
+            </button>
+          </div>
+        </form>
+
+        <div id="resSavedReviewsList" style="margin-top: 0.85rem; display: none; border-top: 1px solid #e2e8f0; padding-top: 0.75rem;"></div>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
+        <a href="/lands.html?tab=map" class="btn-secondary" style="flex: 1; justify-content: center;">
+          <i data-lucide="map-pin" style="width: 14px;"></i> View Land on Live Map
+        </a>
+        <button class="btn-primary" style="flex: 1; justify-content: center;" onclick="resetScan()">
+          <i data-lucide="refresh-cw" style="width: 14px;"></i> Scan Another Leaf
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Interactive Leaf Cropper & Excision Modal -->
+  <div id="leafCropperModal" style="display: none; position: fixed; inset: 0; background: rgba(24, 32, 27, 0.72); z-index: 9999; align-items: center; justify-content: center; padding: 1rem;">
+    <div style="background: white; border-radius: 10px; max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.5rem; border: 1px solid #e2e8f0;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 1rem;">
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px;">
+            <i data-lucide="crop" style="width: 17px; color: #059669;"></i> Lesion Area &amp; Pruning Guide
+          </h3>
+          <p style="font-size: 0.76rem; color: #64748b;">Estimate infected surface area on the scanned leaf to see pruning instructions.</p>
+        </div>
+        <button onclick="closeLeafCropperModal()" style="background: none; border: none; font-size: 1.25rem; font-weight: 700; color: #64748b; cursor: pointer;">&times;</button>
+      </div>
+
+      <div style="position: relative; width: 100%; height: 260px; background: #0f172a; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        <img id="modalCropperImg" src="" alt="Diagnosed Leaf" style="width: 100%; height: 100%; object-fit: cover;">
+        <div id="modalCropBox" style="position: absolute; border: 2px dashed #ef4444; background: rgba(239, 68, 68, 0.25); width: 45%; height: 45%; top: 27%; left: 27%; display: flex; align-items: center; justify-content: center;">
+          <span id="modalCropBoxLabel" style="background: rgba(0, 0, 0, 0.78); color: white; font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;">20% Infected Area</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+          <span style="font-size: 0.78rem; font-weight: 600; color: #374151;">Lesion Coverage (%)</span>
+          <span id="modalSliderValue" class="tabular-nums" style="font-size: 0.85rem; font-weight: 700; color: #ea580c;">20%</span>
+        </div>
+        <input type="range" id="modalCropSlider" min="1" max="80" value="20" oninput="onModalSliderChange(this.value)" style="width: 100%; accent-color: #ea580c;">
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+          <button class="sample-chip" onclick="setModalCropPreset(5)" style="font-size: 0.72rem; padding: 3px 9px;">5% Early Fleck</button>
+          <button class="sample-chip" onclick="setModalCropPreset(20)" style="font-size: 0.72rem; padding: 3px 9px;">20% Moderate</button>
+          <button class="sample-chip" onclick="setModalCropPreset(55)" style="font-size: 0.72rem; padding: 3px 9px;">55% Severe Blight</button>
+        </div>
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; margin-top: 1rem; font-size: 0.78rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+          <h5 id="modalStageTitle" style="font-weight: 700; color: #0f172a; font-size: 0.92rem;">
+            Stage 2 - Moderate Lateral Branch Cutback
+          </h5>
+          <span id="modalStageBadge" style="color: #ea580c; font-weight: 600; font-size: 0.72rem;">15% – 40% Infection</span>
+        </div>
+        <p id="modalExcisionDirective" style="color: #374151; line-height: 1.45;">
+          Cut lateral branches 5 cm into green wood. Perform skirt pruning 35–40 cm from soil to stop rain-splash rebound.
+        </p>
+        <div style="margin-top: 0.6rem; padding-top: 0.55rem; border-top: 1px solid #e2e8f0;">
+          <strong id="modalWaterTitle" style="color: #0284c7;">Water Protocol:</strong>
+          <p id="modalWaterText" style="color: #374151; margin-top: 2px;">
+            Never spray overhead water on rust pustules; use water strictly as a carrier for 2.5 g/L Copper Oxychloride wash.
+          </p>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+        <button class="btn-secondary" onclick="closeLeafCropperModal()" style="padding: 0.45rem 0.9rem; font-size: 0.78rem;">Close</button>
+        <a href="/treatment.html" class="btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.78rem;">
+          Full Treatment Guide &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/upload.js"></script>
+{% endblock %}

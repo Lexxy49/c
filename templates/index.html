@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}
+Overview
+{% endblock %}
+
+{% block header_subtitle %}Overview{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <section class="hero-banner">
+    <h1 class="hero-title">Coffee Leaf Disease &amp; Pest Diagnostics</h1>
+    <p style="font-size: 0.95rem; color: #ecfdf5; max-width: 720px; line-height: 1.6; opacity: 0.95;">
+      Detect Coffee Leaf Rust and Red Spider Mites from field leaf photographs, track parcel-level outbreaks across neighboring farms, and review pruning and treatment schedules.
+    </p>
+    <div style="display: flex; gap: 0.75rem; margin-top: 0.35rem; flex-wrap: wrap;">
+      {% if not currentUser %}
+      <a href="/login.html" class="btn-primary" style="background: #ffffff; color: #064e3b; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
+        <i data-lucide="log-in" style="width: 16px;"></i> Sign In to Portal
+      </a>
+      {% elif currentUser.role == 'Farmer' %}
+      <a href="/upload.html" class="btn-primary" style="background: #ffffff; color: #064e3b; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
+        <i data-lucide="camera" style="width: 16px;"></i> Scan Leaf Image
+      </a>
+      <a href="/treatment.html" style="background: rgba(255, 255, 255, 0.14); color: #ffffff; padding: 0.6rem 1.2rem; border-radius: 8px; text-decoration: none; font-size: 0.84rem; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.25); display: inline-flex; align-items: center; gap: 0.45rem;">
+        <i data-lucide="book-open" style="width: 16px;"></i> Treatment Guide
+      </a>
+      {% elif currentUser.role == 'Agricultural Officer' %}
+      <a href="/analysis.html" class="btn-primary" style="background: #ffffff; color: #064e3b; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
+        <i data-lucide="bar-chart-2" style="width: 16px;"></i> View Analytics
+      </a>
+      <a href="/treatment.html" style="background: rgba(255, 255, 255, 0.14); color: #ffffff; padding: 0.6rem 1.2rem; border-radius: 8px; text-decoration: none; font-size: 0.84rem; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.25); display: inline-flex; align-items: center; gap: 0.45rem;">
+        <i data-lucide="book-open" style="width: 16px;"></i> Treatment Guide
+      </a>
+      {% elif currentUser.role == 'Administrator' %}
+      <a href="/admin.html" class="btn-primary" style="background: #ffffff; color: #064e3b; box-shadow: 0 4px 12px rgba(0,0,0,0.12);">
+        <i data-lucide="settings" style="width: 16px;"></i> System Administration
+      </a>
+      <a href="/dataset.html" style="background: rgba(255, 255, 255, 0.14); color: #ffffff; padding: 0.6rem 1.2rem; border-radius: 8px; text-decoration: none; font-size: 0.84rem; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.25); display: inline-flex; align-items: center; gap: 0.45rem;">
+        <i data-lucide="database" style="width: 16px;"></i> Leaf Dataset
+      </a>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card" style="padding: 1.25rem 1.5rem;">
+    <h3 style="font-size: 0.88rem; font-weight: 700; color: #475569; margin-bottom: 0.9rem;">
+      Quick Navigation
+    </h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.85rem;">
+      {% if not currentUser %}
+      <a href="/login.html" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0.9rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 0.84rem;">
+        <span style="width: 34px; height: 34px; border-radius: 8px; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i data-lucide="log-in" style="width: 18px;"></i>
+        </span>
+        <span>Sign In to Access Portal</span>
+      </a>
+      {% else %}
+      <a href="/dashboard.html" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0.9rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 0.84rem;">
+        <span style="width: 34px; height: 34px; border-radius: 8px; background: #eff6ff; color: #0284c7; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i data-lucide="layout-dashboard" style="width: 18px;"></i>
+        </span>
+        <span>Dashboard</span>
+      </a>
+      {% if currentUser.role == 'Farmer' %}
+      <a href="/upload.html" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0.9rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 0.84rem;">
+        <span style="width: 34px; height: 34px; border-radius: 8px; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i data-lucide="upload-cloud" style="width: 18px;"></i>
+        </span>
+        <span>Leaf Diagnosis</span>
+      </a>
+      {% endif %}
+      {% if currentUser.role == 'Farmer' or currentUser.role == 'Agricultural Officer' %}
+      <a href="/lands.html" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0.9rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 0.84rem;">
+        <span style="width: 34px; height: 34px; border-radius: 8px; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i data-lucide="map-pin" style="width: 18px;"></i>
+        </span>
+        <span>Farm Lands</span>
+      </a>
+      <a href="/history.html" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0.9rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 0.84rem;">
+        <span style="width: 34px; height: 34px; border-radius: 8px; background: #f1f5f9; color: #475569; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i data-lucide="history" style="width: 18px;"></i>
+        </span>
+        <span>Audit History</span>
+      </a>
+      {% endif %}
+      {% if currentUser.role == 'Agricultural Officer' %}
+      <a href="/analysis.html" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0.9rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 0.84rem;">
+        <span style="width: 34px; height: 34px; border-radius: 8px; background: #eff6ff; color: #0284c7; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i data-lucide="bar-chart-2" style="width: 18px;"></i>
+        </span>
+        <span>Regional Analytics</span>
+      </a>
+      {% endif %}
+      {% if currentUser.role == 'Agricultural Officer' or currentUser.role == 'Administrator' %}
+      <a href="/dataset.html" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0.9rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 0.84rem;">
+        <span style="width: 34px; height: 34px; border-radius: 8px; background: #fff7ed; color: #ea580c; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i data-lucide="database" style="width: 18px;"></i>
+        </span>
+        <span>Leaf Dataset</span>
+      </a>
+      {% endif %}
+      {% if currentUser.role == 'Administrator' %}
+      <a href="/admin.html" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 0.9rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 0.84rem;">
+        <span style="width: 34px; height: 34px; border-radius: 8px; background: #f5f3ff; color: #7c3aed; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <i data-lucide="settings" style="width: 18px;"></i>
+        </span>
+        <span>Model &amp; DB Admin</span>
+      </a>
+      {% endif %}
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="grid-4">
+    <div class="card">
+      <p style="font-size: 0.78rem; font-weight: 600; color: #64748b;">Total Dataset Images</p>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 0.45rem;">
+        <h2 class="tabular-nums" style="font-size: 1.7rem; font-weight: 800; color: #0f172a;">2,480</h2>
+        <span style="font-size: 0.75rem; font-weight: 700; color: #10b981;">+12% MoM</span>
+      </div>
+      <p style="font-size: 0.74rem; color: #64748b; margin-top: 0.25rem;">1,850 archive · 630 field uploads</p>
+    </div>
+
+    <div class="card">
+      <p style="font-size: 0.78rem; font-weight: 600; color: #64748b;">Validation Accuracy</p>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 0.45rem;">
+        <h2 class="tabular-nums" style="font-size: 1.7rem; font-weight: 800; color: #0f172a;">94.8%</h2>
+        <span style="font-size: 0.75rem; font-weight: 700; color: #0284c7;">F1: 93.8%</span>
+      </div>
+      <p style="font-size: 0.74rem; color: #64748b; margin-top: 0.25rem;">3-class leaf classification</p>
+    </div>
+
+    <div class="card">
+      <p style="font-size: 0.78rem; font-weight: 600; color: #64748b;">Logged Rust Cases</p>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 0.45rem;">
+        <h2 class="tabular-nums" style="font-size: 1.7rem; font-weight: 800; color: #ea580c;">940</h2>
+        <span style="font-size: 0.75rem; font-weight: 700; color: #ea580c;">Leaf Rust</span>
+      </div>
+      <p style="font-size: 0.74rem; color: #64748b; margin-top: 0.25rem;">480 spider mite records</p>
+    </div>
+
+    <div class="card">
+      <p style="font-size: 0.78rem; font-weight: 600; color: #64748b;">Average Scan Time</p>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 0.45rem;">
+        <h2 class="tabular-nums" style="font-size: 1.7rem; font-weight: 800; color: #0f172a;">118 ms</h2>
+        <span style="font-size: 0.75rem; font-weight: 700; color: #10b981;">Local API</span>
+      </div>
+      <p style="font-size: 0.74rem; color: #64748b; margin-top: 0.25rem;">Image classification latency</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 1.25rem;">
+      <div>
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: #0f172a;">
+          Reference Specimens &amp; Outbreak Criteria
+        </h3>
+        <p style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">
+          Sample leaf images from the project archive paired with pruning and outbreak classification thresholds.
+        </p>
+      </div>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        {% if currentUser and (currentUser.role == 'Farmer' or currentUser.role == 'Agricultural Officer') %}
+        <a href="/treatment.html" class="btn-primary" style="padding: 0.48rem 0.95rem; font-size: 0.78rem;">
+          Outbreak Literature
+        </a>
+        {% endif %}
+        {% if currentUser and (currentUser.role == 'Agricultural Officer' or currentUser.role == 'Administrator') %}
+        <a href="/dataset.html" class="btn-secondary" style="padding: 0.48rem 0.95rem; font-size: 0.78rem;">
+          Browse Full Dataset
+        </a>
+        {% endif %}
+        {% if not currentUser %}
+        <a href="/login.html" class="btn-primary" style="padding: 0.48rem 0.95rem; font-size: 0.78rem;">
+          Sign In to Explore
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+        <img id="idxImgRust" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Crect width='400' height='200' fill='%23f1f5f9'/%3E%3C/svg%3E" alt="Coffee Leaf Rust specimen" style="width: 100%; height: 140px; object-fit: cover;">
+        <div style="padding: 0.9rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <span style="font-size: 0.72rem; font-weight: 700; color: #ea580c;">Coffee Leaf Rust</span>
+            <h4 id="idxTitleRust" style="font-size: 0.88rem; font-weight: 700; color: #0f172a; margin-top: 2px;">Rust Specimen</h4>
+            <p style="font-size: 0.75rem; color: #64748b; margin-top: 3px;">Powdery urediniospores with chlorotic halo.</p>
+          </div>
+          {% if currentUser and (currentUser.role == 'Farmer' or currentUser.role == 'Agricultural Officer') %}
+          <a href="/treatment.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            Crop &amp; Excision Guide &rarr;
+          </a>
+          {% elif currentUser and currentUser.role == 'Administrator' %}
+          <a href="/dataset.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            View in Dataset &rarr;
+          </a>
+          {% else %}
+          <a href="/login.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            Sign In to View &rarr;
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+        <img id="idxImgMite" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Crect width='400' height='200' fill='%23f1f5f9'/%3E%3C/svg%3E" alt="Red Spider Mites specimen" style="width: 100%; height: 140px; object-fit: cover;">
+        <div style="padding: 0.9rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <span style="font-size: 0.72rem; font-weight: 700; color: #e11d48;">Red Spider Mites</span>
+            <h4 id="idxTitleMite" style="font-size: 0.88rem; font-weight: 700; color: #0f172a; margin-top: 2px;">Spider Mite Specimen</h4>
+            <p style="font-size: 0.75rem; color: #64748b; margin-top: 3px;">Upper cuticle bronzing with silk web colonies.</p>
+          </div>
+          {% if currentUser and (currentUser.role == 'Farmer' or currentUser.role == 'Agricultural Officer') %}
+          <a href="/treatment.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            Water-Jet Protocol &rarr;
+          </a>
+          {% elif currentUser and currentUser.role == 'Administrator' %}
+          <a href="/dataset.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            View in Dataset &rarr;
+          </a>
+          {% else %}
+          <a href="/login.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            Sign In to View &rarr;
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+        <img id="idxImgHealthy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Crect width='400' height='200' fill='%23f1f5f9'/%3E%3C/svg%3E" alt="Healthy coffee leaf specimen" style="width: 100%; height: 140px; object-fit: cover;">
+        <div style="padding: 0.9rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <span style="font-size: 0.72rem; font-weight: 700; color: #10b981;">Healthy Control</span>
+            <h4 id="idxTitleHealthy" style="font-size: 0.88rem; font-weight: 700; color: #0f172a; margin-top: 2px;">Healthy Specimen</h4>
+            <p style="font-size: 0.75rem; color: #64748b; margin-top: 3px;">Intact waxy cuticular gloss and active venation.</p>
+          </div>
+          {% if currentUser and currentUser.role == 'Farmer' %}
+          <a href="/upload.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            Scan Leaf Image &rarr;
+          </a>
+          {% elif currentUser and currentUser.role == 'Agricultural Officer' %}
+          <a href="/analysis.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            View Analytics &rarr;
+          </a>
+          {% elif currentUser and currentUser.role == 'Administrator' %}
+          <a href="/dataset.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            View in Dataset &rarr;
+          </a>
+          {% else %}
+          <a href="/login.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            Sign In to Scan &rarr;
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+        <img id="idxImgMajorRust" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Crect width='400' height='200' fill='%23f1f5f9'/%3E%3C/svg%3E" alt="Severe Coffee Leaf Rust specimen" style="width: 100%; height: 140px; object-fit: cover;">
+        <div style="padding: 0.9rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <span style="font-size: 0.72rem; font-weight: 700; color: #b91c1c;">Severe Inoculum</span>
+            <h4 id="idxTitleMajorRust" style="font-size: 0.88rem; font-weight: 700; color: #0f172a; margin-top: 2px;">Outbreak Specimen</h4>
+            <p style="font-size: 0.75rem; color: #64748b; margin-top: 3px;">Coalesced lesions crossing epidemic threshold.</p>
+          </div>
+          {% if currentUser and (currentUser.role == 'Farmer' or currentUser.role == 'Agricultural Officer') %}
+          <a href="/treatment.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            Outbreak Classification &rarr;
+          </a>
+          {% elif currentUser and currentUser.role == 'Administrator' %}
+          <a href="/dataset.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            View in Dataset &rarr;
+          </a>
+          {% else %}
+          <a href="/login.html" style="font-size: 0.75rem; font-weight: 600; color: #059669; margin-top: 0.65rem; text-decoration: none;">
+            Sign In to View &rarr;
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/index.js"></script>
+{% endblock %}

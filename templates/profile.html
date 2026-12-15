@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}
+User Profile Management
+{% endblock %}
+
+{% block header_subtitle %}Farmer Profile & Managed Lands{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/profile.css">
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+    
+    <!-- Profile & Account Info -->
+    <div class="profile-card">
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #f1f5f9;">
+        <div id="profAvatarInitial" style="width: 56px; height: 56px; border-radius: 10px; background: #0f172a; color: #f4f6f4; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.04em; flex-shrink: 0;">{{ currentUser.name[0] | upper }}</div>
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 800; color: #0f172a;" id="profName">{{ currentUser.name }}</h3>
+          <p style="font-size: 0.75rem; color: #64748b;" id="profRole">{{ currentUser.role }} · {{ currentUser.county }} · {{ currentUser.id }}</p>
+        </div>
+      </div>
+
+      <div id="profileSaveFeedback" style="display: none; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.85rem;"></div>
+
+      <form onsubmit="saveProfile(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #475569;">Full Name</label>
+          <input type="text" id="profInputName" value="{{ currentUser.name }}" required style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 0.25rem;">
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #475569;">Email Address (Supabase Auth)</label>
+          <input type="email" id="profInputEmail" value="{{ currentUser.email }}" readonly style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #64748b; margin-top: 0.25rem;">
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #475569;">Primary County</label>
+          <input type="text" id="profInputCounty" value="{{ currentUser.county }}" required style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 0.25rem;">
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #475569;">Phone Number</label>
+          <input type="text" id="profInputPhone" value="{{ currentUser.phone or '' }}" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 0.25rem;">
+        </div>
+        <button type="submit" id="btnSaveProfile" class="btn-primary" style="margin-top: 0.5rem; align-self: flex-start;">
+          Update Account Settings
+        </button>
+      </form>
+    </div>
+
+    {% if currentUser.role != 'Administrator' %}
+    <!-- Agronomic Specifications & Proximity Alert Preferences -->
+    <div class="profile-card">
+      <h3 style="font-size: 1rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.5rem;">
+        Proximity Alert Preferences
+      </h3>
+      <div id="alertPrefFeedback" style="display: none; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.85rem;"></div>
+      <form onsubmit="saveAlertPrefs(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #475569;">Alert Proximity Radius</label>
+          <select id="profAlertRadius" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 0.25rem; font-size: 0.85rem;">
+            <option value="2">2 km (High Proximity Immediate Neighbors)</option>
+            <option value="5">5 km (Standard Danger Radius)</option>
+            <option value="10" selected>10 km (Regional Surveillance Zone)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #475569;">Farm / Organization Name</label>
+          <input type="text" id="profInputFarm" value="{{ currentUser.farmName or '' }}" style="width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 0.25rem; font-size: 0.85rem;">
+        </div>
+        <div style="background: #f8fafc; padding: 0.85rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 0.25rem;">
+          <strong style="font-size: 0.75rem; color: #0f172a; display: block; margin-bottom: 0.5rem;">Automated Outbreak Notifications:</strong>
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: #475569; margin-bottom: 0.4rem;">
+            <input type="checkbox" checked> Receive Push Alerts when Coffee Leaf Rust detected within radius
+          </label>
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: #475569;">
+            <input type="checkbox" checked> Proactive Spraying Calendar when humidity index spikes
+          </label>
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top: 0.5rem; align-self: flex-start;">
+          Save Proximity Alert Settings
+        </button>
+      </form>
+    </div>
+    {% else %}
+    <div class="profile-card">
+      <h3 style="font-size: 1rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.5rem;">
+        Administrator Role &amp; Access Scope
+      </h3>
+      <p style="font-size: 0.84rem; color: #475569; line-height: 1.55; margin-bottom: 1rem;">
+        Signed in with Administrator privileges backed by Supabase Auth. You have full access to database health, user role auditing, dataset curation, and CNN model evaluation.
+      </p>
+      <a href="/admin.html" class="btn-primary" style="text-decoration: none; display: inline-flex; padding: 0.55rem 1.1rem; font-size: 0.82rem;">
+        Open System Administration
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+
+  {% if currentUser.role == 'Farmer' or currentUser.role == 'Agricultural Officer' %}
+  <!-- Managed Lands Section -->
+  <div class="card" style="padding: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">
+          {% if currentUser.role == 'Farmer' %}Your Registered Land Parcels{% else %}Monitored Regional Land Parcels{% endif %}
+        </h3>
+        <p style="font-size: 0.8rem; color: #64748b;">
+          {% if currentUser.role == 'Farmer' %}Parcels registered under your account.{% else %}Regional coffee parcels visible under your extension officer scope.{% endif %}
+        </p>
+      </div>
+      <a href="/lands.html" class="btn-primary" style="text-decoration: none; padding: 0.5rem 1rem; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;">
+        <i data-lucide="plus" style="width: 14px;"></i> Manage Land Parcels
+      </a>
+    </div>
+
+    <div id="profileLandsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+      <p style="color: #64748b;">Loading land parcels...</p>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/profile.js"></script>
+{% endblock %}

@@ -1,0 +1,34 @@
+/* Professional Polish History Page CSS */
+@import url('/static/css/index.css');
+
+.history-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.history-sample-img {
+  width: 44px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+}
+
+.history-sample-img:hover {
+  transform: scale(1.15);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+}
+
+#modalHistImg {
+  border-radius: 10px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  object-fit: cover;
+  background-color: #f8fafc;
+}
+

@@ -1,0 +1,41 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Large datasets (keep locally)
+Datasets/
+
+# Supabase temporary files
+supabase/.temp/
+
+# Local model files
+*.h5
+*.keras
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Node dependencies and builds
+node_modules/
+build/
+dist/
+coverage/
+
+# Logs
+*.log

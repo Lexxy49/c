@@ -1,0 +1,6 @@
+{
+  "name": "Coffee Disease & Pest Detection System",
+  "description": "AI-Powered Coffee Disease and Pest Detection System using deep learning, dataset analytics, and treatment recommendations.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

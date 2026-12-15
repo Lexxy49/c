@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}
+Leaf Dataset
+{% endblock %}
+
+{% block header_subtitle %}Dataset Explorer{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/dataset.css">
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  <!-- Search & Filter Controls -->
+  <div style="background: white; border-radius: 12px; padding: 1rem 1.25rem; border: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+    <div style="flex: 1; min-width: 240px;">
+      <input type="text" id="datasetSearch" placeholder="Search dataset samples by title, location, ID..." style="width: 100%; padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem;" onkeyup="filterDataset()">
+    </div>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <select id="filterCategory" style="padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem;" onchange="filterDataset()">
+        <option value="All">All Categories</option>
+        <option value="Healthy">Healthy Leaf</option>
+        <option value="Coffee Leaf Rust">Coffee Leaf Rust</option>
+        <option value="Spider Mites">Red Spider Mites</option>
+        <option value="Unknown/Invalid">Unknown / Non-Leaf</option>
+      </select>
+      <select id="filterSource" style="padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem;" onchange="filterDataset()">
+        <option value="All">All Archives (1–4)</option>
+        <option value="ARCHIVE1">Archive 1</option>
+        <option value="ARCHIVE2">Archive 2</option>
+        <option value="ARCHIVE3">Archive 3</option>
+        <option value="ARCHIVE4">Archive 4</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Dataset Grid -->
+  <div class="grid-4" id="datasetGrid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+    <!-- Rendered dynamically by dataset.js -->
+  </div>
+
+  <!-- Metadata Inspector Modal -->
+  <div id="datasetModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 1rem;">
+    <div style="background: white; border-radius: 16px; max-width: 550px; width: 100%; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);">
+      <div style="padding: 1.25rem 1.5rem; background: #0f172a; color: white; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 800;" id="modalSampleTitle">Dataset Inspection</h3>
+          <span style="font-size: 0.75rem; color: #cbd5e1;" id="modalSampleId">KAG-001</span>
+        </div>
+        <button onclick="closeDatasetModal()" style="background: transparent; border: none; color: #cbd5e1; font-size: 1.25rem; cursor: pointer;">&times;</button>
+      </div>
+      <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+        <img id="modalSampleImg" src="" style="width: 100%; height: 220px; object-fit: cover; border-radius: 10px; border: 1px solid #cbd5e1;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; font-size: 0.85rem;">
+          <div style="background: #f8fafc; padding: 0.75rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <span style="font-size: 0.7rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Disease Class</span>
+            <p style="font-weight: 800; color: #0f172a; margin-top: 2px;" id="modalSampleClass">Coffee Leaf Rust</p>
+          </div>
+          <div style="background: #f8fafc; padding: 0.75rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <span style="font-size: 0.7rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Dataset Source</span>
+            <p style="font-weight: 800; color: #059669; margin-top: 2px;" id="modalSampleSource">Field Archive</p>
+          </div>
+          <div style="background: #f8fafc; padding: 0.75rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <span style="font-size: 0.7rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Image Resolution</span>
+            <p style="font-weight: 800; color: #0f172a; margin-top: 2px;" id="modalSampleRes">1920x1080</p>
+          </div>
+          <div style="background: #f8fafc; padding: 0.75rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <span style="font-size: 0.7rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Location Tag</span>
+            <p style="font-weight: 800; color: #0f172a; margin-top: 2px;" id="modalSampleLoc">Kiambu County</p>
+          </div>
+        </div>
+        <button onclick="closeDatasetModal()" class="btn-primary" style="margin-top: 0.5rem; justify-content: center;">Close Inspector</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/dataset.js"></script>
+{% endblock %}

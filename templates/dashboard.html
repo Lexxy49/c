@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboards
+{% endblock %}
+
+{% block header_subtitle %}Dashboards &amp; Regional Surveillance{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+  {% if currentUser.role == 'Farmer' %}
+  <!-- Farmer Dashboard View -->
+  <div id="viewFarmer" class="space-y-6">
+    <div class="card" style="padding: 1rem 1.35rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <i data-lucide="map-pin" style="color: #059669; width: 18px;"></i>
+        <div>
+          <label for="farmerLandFilter" style="font-size: 0.78rem; font-weight: 600; color: #374151;">Land Parcel</label>
+          <select id="farmerLandFilter" onchange="onFarmerLandFilterChange()" style="padding: 0.4rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.84rem; font-weight: 600; background: white; margin-left: 0.5rem;">
+            <option value="all">All Managed Land Parcels</option>
+          </select>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <span id="farmerLandSummaryBadge" style="font-size: 0.78rem; color: #64748b; font-weight: 500;">Loading parcel summary...</span>
+        <a href="/lands.html" class="btn-primary" style="padding: 5px 10px; font-size: 0.76rem;">Manage Lands</a>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="card">
+        <p class="metric-label">Total Leaf Scans</p>
+        <h2 id="farmerTotalScans" class="metric-value">0 Scans</h2>
+        <div class="progress-track">
+          <div id="farmerTotalBar" class="progress-fill bg-emerald"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="metric-label">Coffee Leaf Rust</p>
+        <h2 id="farmerRustCount" class="metric-value metric-value-rust">0 Detected</h2>
+        <div class="progress-track">
+          <div id="farmerRustBar" class="progress-fill bg-rust"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="metric-label">Healthy Foliage</p>
+        <h2 id="farmerHealthyCount" class="metric-value metric-value-healthy">0 Clean</h2>
+        <div class="progress-track">
+          <div id="farmerHealthyBar" class="progress-fill bg-healthy"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="metric-label">Spider Mites</p>
+        <h2 id="farmerMitesCount" class="metric-value metric-value-mites">0 Detected</h2>
+        <div class="progress-track">
+          <div id="farmerMitesBar" class="progress-fill bg-mites"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="farmerAlertsSection" class="card" style="display: none; border-color: #fed7aa; background: #fffaf5;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <i data-lucide="bell-ring" style="color: #ea580c; width: 17px;"></i>
+          <h4 style="font-size: 0.94rem; font-weight: 700; color: #0f172a;">Proximity Disease Alerts Nearby</h4>
+        </div>
+        <a href="/lands.html" style="font-size: 0.76rem; font-weight: 600; color: #ea580c; text-decoration: none;">View All Alerts &rarr;</a>
+      </div>
+      <div id="farmerAlertsList" style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-header-title">Recent Field Scans</h3>
+          <p class="card-header-subtitle">Diagnostic records linked to your registered land parcels</p>
+        </div>
+        <a href="/upload.html" class="btn-primary btn-action">New Scan</a>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Scan ID</th>
+            <th>Land Parcel</th>
+            <th>Disease Class</th>
+            <th>Confidence</th>
+            <th>GPS Coordinates</th>
+            <th>Timestamp</th>
+            <th>Recommended Treatment</th>
+          </tr>
+        </thead>
+        <tbody id="tableFarmerLogs">
+          <tr>
+            <td colspan="7" class="table-empty-cell">Loading scan logs...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% elif currentUser.role == 'Agricultural Officer' %}
+  <!-- Agricultural Officer Dashboard View -->
+  <div id="viewOfficer" class="space-y-6">
+    <div class="grid-4">
+      <div class="card">
+        <p class="metric-label">Total Farmer Submissions</p>
+        <h2 id="officerSubmissionsCount" class="metric-value">0 Uploads</h2>
+        <div class="progress-track">
+          <div id="officerSubmissionsBar" class="progress-fill bg-sky"></div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="metric-label">High Risk Outbreak Zones</p>
+        <h2 id="officerOutbreaksCount" class="metric-value metric-value-rust">0 Flagged</h2>
+        <div class="progress-track">
+          <div id="officerOutbreaksBar" class="progress-fill bg-rust"></div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="metric-label">Active Proximity Alerts</p>
+        <h2 id="officerAdvisoriesCount" class="metric-value metric-value-info">0 Sent</h2>
+        <div class="progress-track">
+          <div id="officerAdvisoriesBar" class="progress-fill bg-sky"></div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="metric-label">Registered Land Parcels</p>
+        <h2 id="officerCountiesCount" class="metric-value metric-value-healthy">0 Lands</h2>
+        <div class="progress-track">
+          <div id="officerCountiesBar" class="progress-fill bg-healthy"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" style="flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <h3 class="card-header-title" style="display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="sliders-horizontal" style="width: 17px; color: #0284c7;"></i>
+            Officer Alert Limit &amp; Threshold Controls
+          </h3>
+          <p class="card-header-subtitle">Set minimum infected leaves, parcel scan area, radius, and max neighbor alerts dispatched per outbreak trigger</p>
+        </div>
+        <span id="officerAlertLimitBadge" class="tabular-nums" style="font-size: 0.75rem; font-weight: 600; color: #0284c7;">
+          Active: 5 Leaves · 0.5 Ha · 10 km · Max 25 Alerts
+        </span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.9rem;">
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem;">
+          <label for="inputMinInfectedLeaves" style="display: block; font-size: 0.74rem; font-weight: 600; color: #374151;">Infected Leaves Limit</label>
+          <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.45rem;">
+            <button type="button" onclick="adjustOfficerLimit('inputMinInfectedLeaves', -1, 0, 1, 100)" aria-label="Decrease infected leaves limit" style="width: 32px; height: 32px; border: 1px solid #cbd5e1; background: white; border-radius: 6px; font-weight: 700; cursor: pointer;">-</button>
+            <input type="number" id="inputMinInfectedLeaves" min="1" max="100" step="1" value="5" class="tabular-nums" style="flex: 1; min-width: 0; text-align: center; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; font-size: 0.88rem; color: #0f172a;">
+            <button type="button" onclick="adjustOfficerLimit('inputMinInfectedLeaves', 1, 0, 1, 100)" aria-label="Increase infected leaves limit" style="width: 32px; height: 32px; border: 1px solid #cbd5e1; background: white; border-radius: 6px; font-weight: 700; cursor: pointer;">+</button>
+          </div>
+          <p style="font-size: 0.7rem; color: #64748b; margin-top: 0.35rem;">Diseased leaves required before alerting neighbors (1–100).</p>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem;">
+          <label for="inputMaxAlertsPerTrigger" style="display: block; font-size: 0.74rem; font-weight: 600; color: #374151;">Max Neighbor Alerts</label>
+          <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.45rem;">
+            <button type="button" onclick="adjustOfficerLimit('inputMaxAlertsPerTrigger', -5, 0, 1, 200)" aria-label="Decrease max neighbor alerts" style="width: 32px; height: 32px; border: 1px solid #cbd5e1; background: white; border-radius: 6px; font-weight: 700; cursor: pointer;">-</button>
+            <input type="number" id="inputMaxAlertsPerTrigger" min="1" max="200" step="1" value="25" class="tabular-nums" style="flex: 1; min-width: 0; text-align: center; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; font-size: 0.88rem; color: #0f172a;">
+            <button type="button" onclick="adjustOfficerLimit('inputMaxAlertsPerTrigger', 5, 0, 1, 200)" aria-label="Increase max neighbor alerts" style="width: 32px; height: 32px; border: 1px solid #cbd5e1; background: white; border-radius: 6px; font-weight: 700; cursor: pointer;">+</button>
+          </div>
+          <p style="font-size: 0.7rem; color: #64748b; margin-top: 0.35rem;">Maximum neighbor parcels notified per trigger (1–200).</p>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem;">
+          <label for="inputMinScanAreaHa" style="display: block; font-size: 0.74rem; font-weight: 600; color: #374151;">Min Parcel Area (Ha)</label>
+          <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.45rem;">
+            <button type="button" onclick="adjustOfficerLimit('inputMinScanAreaHa', -0.5, 1, 0.1, 50)" aria-label="Decrease minimum scan area" style="width: 32px; height: 32px; border: 1px solid #cbd5e1; background: white; border-radius: 6px; font-weight: 700; cursor: pointer;">-</button>
+            <input type="number" id="inputMinScanAreaHa" min="0.1" max="50" step="0.1" value="0.5" class="tabular-nums" style="flex: 1; min-width: 0; text-align: center; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; font-size: 0.88rem; color: #0f172a;">
+            <button type="button" onclick="adjustOfficerLimit('inputMinScanAreaHa', 0.5, 1, 0.1, 50)" aria-label="Increase minimum scan area" style="width: 32px; height: 32px; border: 1px solid #cbd5e1; background: white; border-radius: 6px; font-weight: 700; cursor: pointer;">+</button>
+          </div>
+          <p style="font-size: 0.7rem; color: #64748b; margin-top: 0.35rem;">Minimum block size in hectares (0.1–50 Ha).</p>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem;">
+          <label for="inputAlertRadiusKm" style="display: block; font-size: 0.74rem; font-weight: 600; color: #374151;">Alert Radius (km)</label>
+          <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.45rem;">
+            <button type="button" onclick="adjustOfficerLimit('inputAlertRadiusKm', -1, 1, 1, 50)" aria-label="Decrease alert radius" style="width: 32px; height: 32px; border: 1px solid #cbd5e1; background: white; border-radius: 6px; font-weight: 700; cursor: pointer;">-</button>
+            <input type="number" id="inputAlertRadiusKm" min="1" max="50" step="0.5" value="10" class="tabular-nums" style="flex: 1; min-width: 0; text-align: center; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; font-size: 0.88rem; color: #0f172a;">
+            <button type="button" onclick="adjustOfficerLimit('inputAlertRadiusKm', 1, 1, 1, 50)" aria-label="Increase alert radius" style="width: 32px; height: 32px; border: 1px solid #cbd5e1; background: white; border-radius: 6px; font-weight: 700; cursor: pointer;">+</button>
+          </div>
+          <p style="font-size: 0.7rem; color: #64748b; margin-top: 0.35rem;">Distance threshold around infected block (1–50 km).</p>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem;">
+          <label for="inputRollingWindowDays" style="display: block; font-size: 0.74rem; font-weight: 600; color: #374151;">Scouting Window (Days)</label>
+          <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.45rem;">
+            <button type="button" onclick="adjustOfficerLimit('inputRollingWindowDays', -1, 0, 1, 30)" aria-label="Decrease scouting window" style="width: 32px; height: 32px; border: 1px solid #cbd5e1; background: white; border-radius: 6px; font-weight: 700; cursor: pointer;">-</button>
+            <input type="number" id="inputRollingWindowDays" min="1" max="30" step="1" value="7" class="tabular-nums" style="flex: 1; min-width: 0; text-align: center; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; font-size: 0.88rem; color: #0f172a;">
+            <button type="button" onclick="adjustOfficerLimit('inputRollingWindowDays', 1, 0, 1, 30)" aria-label="Increase scouting window" style="width: 32px; height: 32px; border: 1px solid #cbd5e1; background: white; border-radius: 6px; font-weight: 700; cursor: pointer;">+</button>
+          </div>
+          <p style="font-size: 0.7rem; color: #64748b; margin-top: 0.35rem;">Days over which positive scans accumulate (1–30).</p>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid #e2e8f0;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <span style="font-size: 0.75rem; font-weight: 600; color: #64748b;">Presets:</span>
+          <button type="button" onclick="applyOfficerAlertPreset('immediate')" style="padding: 4px 9px; font-size: 0.74rem; font-weight: 600; border: 1px solid #cbd5e1; background: white; border-radius: 6px; cursor: pointer; color: #374151;">Immediate (1 Leaf · 10 km)</button>
+          <button type="button" onclick="applyOfficerAlertPreset('standard')" style="padding: 4px 9px; font-size: 0.74rem; font-weight: 600; border: 1px solid #cbd5e1; background: white; border-radius: 6px; cursor: pointer; color: #374151;">Standard (5 Leaves · 0.5 Ha)</button>
+          <button type="button" onclick="applyOfficerAlertPreset('epidemic')" style="padding: 4px 9px; font-size: 0.74rem; font-weight: 600; border: 1px solid #cbd5e1; background: white; border-radius: 6px; cursor: pointer; color: #374151;">High Limit (12 Leaves · 1.0 Ha · 50 Alerts)</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span id="officerAlertFeedback" style="font-size: 0.76rem; font-weight: 600; color: #059669; display: none;"></span>
+          <button type="button" onclick="saveOfficerAlertSettings()" class="btn-primary" style="padding: 0.45rem 1rem; font-size: 0.78rem;">
+            Save Alert Limits
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-header-title">Regional Disease Surveillance</h3>
+          <p class="card-header-subtitle">County-level monitoring of Coffee Leaf Rust and Red Spider Mites</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <a href="/lands.html?tab=map" class="btn-secondary btn-action">
+            <i data-lucide="map" style="width: 14px;"></i> Live Map &amp; Heatmap
+          </a>
+          <a href="/analysis.html" class="btn-primary btn-action">View Analysis</a>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Scan ID</th>
+            <th>Farmer</th>
+            <th>Land Parcel</th>
+            <th>County</th>
+            <th>Diagnosis</th>
+            <th>Confidence</th>
+            <th>GPS Coordinates</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tableOfficerLogs">
+          <tr>
+            <td colspan="8" class="table-empty-cell">Loading officer surveillance data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% elif currentUser.role == 'Administrator' %}
+  <!-- Administrator Dashboard View -->
+  <div id="viewAdmin" class="space-y-6">
+    <div class="grid-4">
+      <div class="card">
+        <p class="metric-label">Total Dataset Size</p>
+        <h2 id="adminDatasetCount" class="metric-value">0 Samples</h2>
+        <div class="progress-track">
+          <div id="adminDatasetBar" class="progress-fill bg-dark"></div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="metric-label">Model Accuracy</p>
+        <h2 id="adminAccuracyVal" class="metric-value metric-value-healthy">0%</h2>
+        <div class="progress-track">
+          <div id="adminAccuracyBar" class="progress-fill bg-healthy"></div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="metric-label">Registered Land Parcels</p>
+        <h2 id="adminInvalidCount" class="metric-value metric-value-neutral">0 Lands</h2>
+        <div class="progress-track">
+          <div id="adminInvalidBar" class="progress-fill bg-muted"></div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="metric-label">Total Logged Scans</p>
+        <h2 id="adminActiveUsers" class="metric-value metric-value-info">0 Scans</h2>
+        <div class="progress-track">
+          <div id="adminActiveUsersBar" class="progress-fill bg-sky"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-header-title">Class Performance Breakdown</h3>
+          <p class="card-header-subtitle">Classification accuracy and validation metrics by leaf class</p>
+        </div>
+        <a href="/admin.html" class="btn-primary btn-action">Model Administration</a>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Disease Class</th>
+            <th>Dataset Samples</th>
+            <th>Scan Inferences</th>
+            <th>Validation Accuracy</th>
+            <th>Precision</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tableAdminOverview">
+          <tr>
+            <td colspan="6" class="table-empty-cell">Loading model statistics...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if currentUser.role != 'Administrator' %}
+  <div class="alert-box">
+    <div class="alert-content">
+      <div class="alert-badge" style="font-size: 0.72rem;">NOTE</div>
+      <div>
+        <p class="alert-title">Regional Alert Thresholds</p>
+        <p id="dashboardEnvAlertDesc" class="alert-desc">Proximity alerts are active within 10 km once 5 infected leaves are recorded on a parcel (&ge;0.5 Ha).</p>
+      </div>
+    </div>
+    <a href="/lands.html?tab=map" class="alert-link">
+      Open Live Map
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
