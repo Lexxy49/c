@@ -11,23 +11,24 @@ CLASSES = ["Healthy", "Coffee Leaf Rust", "Spider Mites"]
 
 def generate_confusion_matrix():
     """
-    Returns the confusion matrix counts for model evaluation audit directly from database records.
+    Returns the confusion matrix counts for model evaluation audit directly from Supabase records.
     Rows: Actual Class
     Cols: Predicted Class [Healthy, Leaf Rust, Spider Mites]
     """
-    db_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "cofai_db.json")
     cm = np.zeros((3, 3), dtype=int)
 
     predictions = []
     dataset_items = []
-    if os.path.exists(db_path):
+    try:
         try:
-            with open(db_path, "r") as f:
-                db_store = json.load(f)
-                predictions = db_store.get("predictions", [])
-                dataset_items = db_store.get("dataset_items", [])
-        except Exception:
-            pass
+            from utils.land_db import load_db
+        except ImportError:
+            from backend.utils.land_db import load_db
+        db_store = load_db()
+        predictions = db_store.get("predictions", [])
+        dataset_items = db_store.get("dataset_items", [])
+    except Exception:
+        pass
 
     all_records = predictions + dataset_items
     if not all_records:
