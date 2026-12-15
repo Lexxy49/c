@@ -50,7 +50,8 @@ import {
   signInWithSupabaseAuth,
   registerFarmerInSupabaseAuth,
   updateSupabaseAuthProfile,
-  sendSupabasePasswordReset
+  sendSupabasePasswordReset,
+  getSupabaseConfig
 } from './src/supabase.js';
 import { getSupabaseConnectionStatus } from './src/supabase.js';
 import { runPythonBridge } from './src/pythonRunner.js';
@@ -64,7 +65,7 @@ interface AuthenticatedRequest extends Request {
 
 const app = express();
 app.set('trust proxy', 1);
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 nunjucks.configure(path.join(process.cwd(), 'templates'), {
   autoescape: true,
@@ -3066,6 +3067,9 @@ app.post('/api/early-warning/simulate', requireApiAuth(['Agricultural Officer'])
 
 // Mount Vite middleware or Static files
 async function startServer() {
+  const supabaseConfig = getSupabaseConfig();
+  console.log(`[Supabase] ${supabaseConfig.configured ? 'Credentials configured' : 'Not configured; set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, and SUPABASE_SECRET_KEY in the hosting environment.'}`);
+
   try {
     await initDatabase();
   } catch (e: any) {
